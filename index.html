@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HOOPS">
+<meta name="theme-color" content="#111113">
+<title>HOOPS</title>
+<style>
+  :root{
+    --bg: #111113;
+    --surface: #1C1C1F;
+    --surface-2: #242428;
+    --wood: var(--accent-green);
+    --orange: #3ECF72;
+    --low: #E8642C;
+    --title-orange: #FF7A33;
+    --header-grad-start: #1C1C1F;
+    --accent-white: #FFFFFF;
+    --on-accent: #0B1F12;
+    --accent-yellow: #FFC53D;
+    --accent-green: #3ECF72;
+    --accent-blue: #57A6FF;
+    --accent-pink: #FF6FB5;
+    --chalk: #F5F5F7;
+    --line: #8E9196;
+    --line-dim: #38383C;
+    --miss: #B85C5C;
+  }
+  .theme-blue{
+    --wood: var(--accent-blue);
+    --orange: var(--accent-blue);
+  }
+  .theme-yellow{
+    --wood: var(--accent-yellow);
+    --orange: var(--accent-yellow);
+  }
+  .theme-white{
+    --wood: var(--accent-white);
+    --orange: var(--accent-white);
+  }
+  .theme-pink{
+    --wood: var(--accent-pink);
+    --orange: var(--accent-pink);
+  }
+  html.light{
+    --bg: #FFFFFF;
+    --surface: #FFFFFF;
+    --surface-2: #F4F6F8;
+    --chalk: #14171A;
+    --line: #5C6570;
+    --line-dim: #E2E6EA;
+    --miss: #C0392B;
+    --header-grad-start: #FFFFFF;
+    --accent-white: #14171A;
+    --on-accent: #10141A;
+  }
+  /* The All theme's accent is black in light mode, so its buttons need white text. */
+  html.light .theme-white{ --on-accent: #FFFFFF; }
+  html.light .main-tabs button[data-page="all"].active{ color: #FFFFFF; }
+  html.light .card{ box-shadow: 0 1px 3px rgba(16,24,40,0.06), 0 1px 2px rgba(16,24,40,0.04); }
+  html.light .pb-tile{ border-color: #E8ECF0; }
+  html.light .main-tabs{ background: #F4F6F8; }
+  html.light .tabs{ background: #F4F6F8; }
+  html.light header{ border-bottom-color: #E2E6EA; }
+  html.light .settings-cog{ background: #F4F6F8; }
+  html.light .session-item{ background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,24,40,0.05); }
+  html.light .chip{ background: #F4F6F8; }
+  header{ position: relative; }
+  .settings-cog{
+    position: absolute; top: 22px; right: 18px;
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--line-dim);
+    color: var(--chalk); cursor: pointer; padding: 0;
+    display:flex; align-items:center; justify-content:center;
+    touch-action: manipulation;
+  }
+  .settings-cog svg{ display:block; }
+  .settings-cog:active{ background: var(--line-dim); }
+  .modal-backdrop{
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+    z-index: 100; display:flex; align-items:flex-end; justify-content:center;
+  }
+  .modal-card{
+    background: var(--surface); border: 1px solid var(--line-dim);
+    border-radius: 18px 18px 0 0; padding: 20px; width: 100%; max-width: 560px;
+    max-height: 85vh; overflow-y: auto;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+  .modal-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom: 18px; }
+  .modal-header h2{ margin:0; font-size: 18px; font-weight: 800; color: var(--chalk); }
+  .icon-btn{
+    width: 32px; height: 32px; border-radius: 8px; background: var(--surface-2);
+    border: 1px solid var(--line-dim); color: var(--chalk); font-size: 16px;
+    cursor: pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .settings-section{ margin-bottom: 22px; }
+  .settings-section:last-child{ margin-bottom: 0; }
+  .settings-section h3{
+    margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--line); font-weight: 700;
+  }
+  .toggle-row{ display:flex; justify-content:space-between; align-items:center; }
+  .toggle-row span{ font-size: 15px; font-weight: 700; color: var(--chalk); }
+  .switch{ position: relative; display:inline-block; width: 50px; height: 30px; flex-shrink:0; }
+  .switch input{ opacity: 0; width: 0; height: 0; }
+  .switch .slider{
+    position:absolute; inset:0; background: var(--surface-2); border: 1px solid var(--line-dim);
+    border-radius: 999px; cursor:pointer; transition: background 0.2s ease;
+  }
+  .switch .slider::before{
+    content:""; position:absolute; height: 22px; width: 22px; left: 3px; top: 3px;
+    background: var(--chalk); border-radius: 50%; transition: transform 0.2s ease;
+  }
+  .switch input:checked + .slider{ background: var(--title-orange); border-color: var(--title-orange); }
+  .switch input:checked + .slider::before{ transform: translateX(20px); background: #0B1F12; }
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body{
+    margin:0; padding:0; background: var(--bg); background-color: var(--bg); color: var(--chalk);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main{ padding: 18px 16px 0; max-width: 560px; margin: 0 auto; background: var(--bg); }
+  body{
+    padding: min(env(safe-area-inset-top), 24px) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    padding-bottom: 48px;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  header{
+    padding: 28px 20px 14px;
+    border-bottom: 1px solid var(--line-dim);
+    background: linear-gradient(180deg, var(--header-grad-start) 0%, var(--bg) 100%);
+  }
+  header .eyebrow{
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--line); font-weight: 700; margin-bottom: 6px;
+  }
+  header h1{
+    margin:0; font-size: 30px; font-weight: 800; letter-spacing: -0.01em;
+    color: var(--title-orange);
+  }
+  .nav-wrap{
+    position: sticky; top: 0; z-index: 20;
+    background: var(--bg);
+    padding: 12px 16px 10px;
+  }
+  .main-tabs{
+    display:flex; gap: 6px; max-width: 560px; margin: 0 auto; padding: 5px;
+    background: var(--surface-2); border: 1px solid var(--line-dim); border-radius: 12px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .main-tabs::-webkit-scrollbar{ display: none; }
+  .main-tabs button{
+    flex: 1 1 0; min-width: 0; background: transparent; border: none; color: var(--line); font-weight: 800;
+    font-size: 13px; padding: 10px 4px; border-radius: 8px; cursor: pointer;
+    touch-action: manipulation; white-space: nowrap;
+  }
+  .main-tabs button[data-page="all"].active{ background: var(--accent-white); color: #10141A; }
+  .main-tabs button[data-page="foul"].active{ background: var(--accent-green); color: #0B1F12; }
+  .main-tabs button[data-page="three"].active{ background: var(--accent-blue); color: #0B1F12; }
+  .main-tabs button[data-page="layup"].active{ background: var(--accent-pink); color: #0B1F12; }
+  .main-tabs button[data-page="mid"].active{ background: var(--accent-yellow); color: #0B1F12; }
+  .page{ display:none; }
+  .page.active{ display:block; }
+  .card{
+    background: var(--surface);
+    border: 1px solid var(--line-dim);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .card h2{
+    margin: 0 0 14px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em;
+    color: var(--line); font-weight: 700;
+  }
+  label{ display:block; font-size: 13px; color: var(--line); margin-bottom: 6px; font-weight: 600; }
+  input[type="date"], input[type="number"]{
+    width: 100%; background: var(--surface-2); border: 1px solid var(--line-dim);
+    color: var(--chalk); border-radius: 10px; padding: 12px 14px; font-size: 17px;
+    font-family: inherit; -webkit-appearance: none; appearance: none;
+  }
+  input[type="date"]:focus, input[type="number"]:focus{ outline: 2px solid var(--orange); border-color: var(--orange); }
+  .row{ display:flex; gap: 12px; }
+  .row > div{ flex: 1; }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    background: var(--orange); color: var(--on-accent); border: none; border-radius: 10px;
+    padding: 13px 18px; font-size: 15px; font-weight: 800; letter-spacing: 0.02em;
+    cursor: pointer; width: 100%; margin-top: 6px; transition: transform 0.08s ease, opacity 0.15s;
+  }
+  .btn:active{ transform: scale(0.97); }
+  .btn.secondary{ background: transparent; color: var(--chalk); border: 1px solid var(--line-dim); font-weight: 700; }
+  .btn.ghost{ background: transparent; color: var(--miss); border: 1px solid var(--line-dim); font-weight: 700; padding: 9px 12px; width: auto; margin-top:0;}
+  .btn:disabled{ opacity: 0.35; pointer-events: none; }
+  .round-list{ display:flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+  .round-row{
+    display:flex; align-items:center; justify-content: space-between;
+    background: var(--surface-2); border: 1px solid var(--line-dim); border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .round-row .rlabel{ font-size: 14px; font-weight: 700; color: var(--line); min-width: 78px; }
+  .stepper{ display:flex; align-items:center; gap: 8px; flex-wrap: wrap; justify-content:flex-end; }
+  .stepper button{
+    width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line-dim);
+    background: var(--surface); color: var(--chalk); font-size: 18px; font-weight: 800;
+    cursor:pointer; line-height: 1;
+  }
+  .stepper button:active{ background: var(--wood); }
+  .stepper .val{
+    width: 40px; text-align:center; font-size: 20px; font-weight: 800;
+    font-family: 'Courier New', monospace;
+  }
+  .stepper .of10{ font-size: 11px; color: var(--line); font-weight: 600; }
+  .live-total{
+    display:flex; justify-content: space-between; align-items:baseline;
+    padding-top: 10px; border-top: 1px dashed var(--line-dim); margin-top: 4px;
+  }
+  .live-total .big{ font-size: 26px; font-weight: 800; font-family: 'Courier New', monospace; }
+  .pb-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .tabs{ display:flex; gap: 6px; margin-bottom: 14px; background: var(--surface-2); border-radius: 10px; padding: 4px; border: 1px solid var(--line-dim); }
+  .tabs button{
+    flex:1; background: transparent; border: none; color: var(--line); font-weight: 700;
+    font-size: 13px; padding: 8px 6px; border-radius: 7px; cursor: pointer;
+    touch-action: manipulation;
+  }
+  .tabs button.active{ background: var(--orange); color: var(--on-accent); }
+  select.period-select{
+    display: block; width: 100%; box-sizing: border-box;
+    background: var(--surface-2); border: 1px solid var(--line-dim);
+    color: var(--chalk); border-radius: 10px; padding: 11px 34px 11px 14px; font-size: 15px;
+    font-family: inherit; font-weight: 700; margin: 0 0 14px;
+    -webkit-appearance: none; appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%238E9196' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 13px center;
+  }
+  select.period-select:focus{ outline: 2px solid var(--orange); border-color: var(--orange); }
+  .pb-tile{
+    background: var(--surface-2); border: 1px solid var(--line-dim); border-radius: 12px;
+    padding: 12px 10px; text-align:center;
+  }
+  .pb-tile .num{ font-size: 24px; font-weight: 800; font-family:'Courier New',monospace; color: var(--wood); display:block; }
+  .pb-tile .lbl{ font-size: 10.5px; color: var(--line); text-transform: uppercase; letter-spacing: 0.06em; margin-top:4px; display:block; }
+  .pb-tile .sub{ font-size: 10px; color: var(--line-dim); margin-top: 2px; display:block; }
+  canvas.chart-canvas{ width: 100%; height: 200px; display:block; }
+  .empty{ color: var(--line); font-size: 14px; text-align:center; padding: 20px 8px; }
+  .session-item{
+    background: var(--surface-2); border: 1px solid var(--line-dim); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 10px;
+  }
+  .session-top{ display:flex; justify-content: space-between; align-items:center; cursor: pointer; touch-action: manipulation; }
+  .session-top-left{ min-width: 0; }
+  .session-top-right{ display:flex; align-items:center; gap: 10px; flex-shrink: 0; }
+  .chevron{
+    display:inline-block; color: var(--line); font-size: 12px; transition: transform 0.2s ease;
+    width: 16px; text-align:center;
+  }
+  .chevron.open{ transform: rotate(180deg); }
+  .session-date{ font-weight: 800; font-size: 15px; }
+  .session-pct{ font-weight: 800; font-size: 15px; font-family:'Courier New',monospace; }
+  .session-meta{ font-size: 12px; color: var(--line); margin-top: 2px; }
+  .round-chart-wrap{ margin-top: 10px; }
+  canvas.round-chart{ width: 100%; height: 46px; display: block; }
+  .round-chart-label{ font-size: 10px; color: var(--line-dim); margin-top: 2px; letter-spacing: 0.03em; }
+  .session-rounds{ display:flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip{
+    font-family:'Courier New',monospace; font-size: 12px; font-weight: 700;
+    background: var(--surface); border: 1px solid var(--line-dim); border-radius: 6px;
+    padding: 4px 0; color: var(--line);
+    width: 72px; text-align: center; flex: 0 0 auto;
+  }
+  .session-footer{ display:flex; justify-content:flex-end; margin-top: 10px; }
+  .install-note{
+    font-size: 12px; color: var(--line); text-align:center; padding: 20px 24px 0;
+    line-height: 1.5;
+  }
+  .chart-legend{ display:flex; gap:16px; font-size: 11px; color: var(--line); margin-bottom: 10px; flex-wrap: wrap; }
+  .legend-dot{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+  .backup-banner{
+    max-width: 560px; margin: 14px auto 0; padding: 12px 14px;
+    background: var(--surface-2); border: 1px solid var(--title-orange);
+    border-radius: 12px; display:flex; align-items:center; gap: 12px;
+  }
+  .backup-banner p{ margin:0; font-size: 12.5px; color: var(--chalk); flex:1; line-height:1.4; }
+  .backup-banner button{
+    background: var(--title-orange); color: #0B1F12; border: none; border-radius: 8px;
+    padding: 9px 12px; font-size: 13px; font-weight: 800; cursor: pointer; flex-shrink:0;
+    touch-action: manipulation;
+  }
+  .backup-banner .dismiss{
+    background: transparent; color: var(--line); border: 1px solid var(--line-dim);
+    padding: 9px 10px;
+  }
+  .zone-pick{ display:flex; gap:4px; margin-right: 8px; }
+  .zone-pick button{
+    width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--line-dim);
+    background: transparent; color: var(--line); font-size: 12px; font-weight: 800;
+    cursor: pointer; line-height: 1; padding: 0; touch-action: manipulation;
+  }
+  .zone-pick button.active{ background: var(--orange); color: var(--on-accent); border-color: var(--orange); }
+  .round-row.has-zone{ flex-wrap: wrap; gap: 8px; }
+  .round-row.has-zone .rlabel{ min-width: 62px; }
+  .zone-chip{
+    font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
+    color: var(--line); border: 1px solid var(--line-dim); border-radius: 5px;
+    padding: 2px 5px; margin-left: 5px;
+  }
+  .notes-input{
+    width: 100%; background: var(--surface-2); border: 1px solid var(--line-dim);
+    color: var(--chalk); border-radius: 10px; padding: 10px 12px; font-size: 15px;
+    font-family: inherit; resize: vertical; -webkit-appearance: none; appearance: none;
+  }
+  .notes-input:focus{ outline: 2px solid var(--orange); border-color: var(--orange); }
+  .goal-row{ display:flex; align-items:center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .goal-row label{ font-size: 13px; color: var(--line); font-weight: 700; }
+  .goal-row input{ width: 82px; padding: 8px 10px; font-size: 15px; }
+  .goal-hint{ font-size: 11.5px; color: var(--line-dim); }
+  .zone-callout{
+    margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--line-dim);
+    font-size: 12.5px; color: var(--chalk); line-height: 1.5;
+  }
+  .session-notes{
+    margin-top: 10px; padding: 8px 10px; border-left: 2px solid var(--wood);
+    font-size: 12.5px; color: var(--line); line-height: 1.5; font-style: italic;
+  }
+  .trend{ font-size: 11px; font-weight: 800; margin-top: 3px; display:block; }
+  .trend.up{ color: var(--accent-green); }
+  .trend.down{ color: var(--low); }
+  .trend.flat{ color: var(--line); }
+  .entry-hint{ font-size: 11.5px; color: var(--line); margin: 10px 0 0; line-height: 1.5; text-align:center; }
+  .block{
+    border: 1px solid var(--line-dim); border-radius: 12px; padding: 14px;
+    margin-top: 14px; background: var(--surface-2);
+  }
+  .block-head{ display:flex; align-items:center; gap: 8px; margin-bottom: 10px; }
+  .block-head select{
+    flex:1; background: var(--surface); border: 1px solid var(--line-dim); color: var(--chalk);
+    border-radius: 9px; padding: 9px 10px; font-size: 14px; font-weight:700;
+    font-family: inherit; -webkit-appearance: none; appearance: none;
+  }
+  .block-head input[type="number"]{
+    width: 74px; padding: 9px 8px; font-size: 14px; background: var(--surface);
+  }
+  .block-remove{
+    width: 34px; height: 34px; flex-shrink:0; border-radius: 8px;
+    border: 1px solid var(--line-dim); background: transparent; color: var(--low);
+    font-size: 16px; font-weight: 800; cursor: pointer; line-height: 1;
+  }
+  .block .round-row{ background: var(--surface); }
+  .block-total{ font-size: 11.5px; color: var(--line); margin-top: 8px; font-weight: 700; }
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="settings-cog" id="settingsBtn" aria-label="Settings">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3.2"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+  <h1>hoops<span class="dot">.</span></h1>
+  <div class="eyebrow" style="margin-bottom:0;margin-top:6px;">Personal Practice Log</div>
+</header>
+
+<div class="nav-wrap">
+  <nav class="main-tabs" id="mainTabs">
+    <button type="button" data-page="all" class="active">All</button>
+    <button type="button" data-page="foul">Foul</button>
+    <button type="button" data-page="three">3-pt</button>
+    <button type="button" data-page="layup">Layup</button>
+    <button type="button" data-page="mid">Mid</button>
+  </nav>
+</div>
+
+<div class="backup-banner hidden" id="backupBanner">
+  <p id="backupBannerText">You've logged sessions since your last backup.</p>
+  <button id="bannerBackupBtn">Back up</button>
+  <button class="dismiss" id="bannerDismissBtn" aria-label="Dismiss reminder">✕</button>
+</div>
+
+<div class="modal-backdrop hidden" id="settingsBackdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>Settings</h2>
+      <button class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">✕</button>
+    </div>
+
+    <div class="settings-section">
+      <h3>Appearance</h3>
+      <div class="toggle-row">
+        <span>Light Mode</span>
+        <label class="switch">
+          <input type="checkbox" id="lightModeToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Backup &amp; Restore</h3>
+      <p style="font-size:12.5px;color:var(--line);margin:0 0 12px;line-height:1.5;">If you ever switch how you open this app (a new copy, a different app, a re-download), tap Copy here first, then paste it into the Restore box on the new copy so your sessions come with you.</p>
+      <button class="btn secondary" id="copyBackupBtn">Copy Backup Text</button>
+      <button class="btn" id="shareBackupBtn">Save Backup to Notes</button>
+      <textarea id="backupText" rows="4" style="width:100%;margin-top:10px;background:var(--surface-2);border:1px solid var(--line-dim);color:var(--chalk);border-radius:10px;padding:10px;font-family:'Courier New',monospace;font-size:11px;" placeholder="Paste backup text here to restore"></textarea>
+      <button class="btn" id="restoreBackupBtn">Restore From Text</button>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <!-- ================= ALL / COMBO PAGE ================= -->
+  <div class="page active theme-white" data-page-panel="all">
+    <section class="card" id="comboSetupCard">
+      <div id="comboPrompt">
+        <h2>Log Practice</h2>
+        <button class="btn" id="comboNewBtn">+ New Session</button>
+        <p class="entry-hint">Log any mix of shot types from one visit — they'll all share the same date.</p>
+      </div>
+      <div class="hidden" id="comboForm">
+        <h2>New Session</h2>
+        <label for="comboDate">Date</label>
+        <input type="date" id="comboDate">
+        <div id="comboBlocks"></div>
+        <button class="btn secondary" id="comboAddBlockBtn">+ Add another shot type</button>
+        <label for="comboNotes" style="margin-top:14px;">Notes (optional)</label>
+        <textarea id="comboNotes" rows="2" class="notes-input" placeholder="Windy, new shoes, tired legs..."></textarea>
+        <div class="live-total">
+          <span style="font-size:13px;color:var(--line);font-weight:600;">Session Total</span>
+          <span class="big" id="comboLiveTotal">0/0 · 0%</span>
+        </div>
+        <button class="btn" id="comboSaveBtn">Save Session</button>
+        <button class="btn secondary" id="comboCancelBtn">Cancel</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>All-Time Bests</h2>
+      <div class="pb-grid" id="comboBestsGrid"></div>
+    </section>
+
+    <section class="card">
+      <h2>Overview</h2>
+      <div class="tabs" id="comboPeriodTabs">
+        <button type="button" data-period="all" class="active">All Time</button>
+        <button type="button" data-period="year">By Year</button>
+        <button type="button" data-period="month">By Month</button>
+      </div>
+      <select id="comboPeriodSelect" class="period-select hidden"></select>
+      <div class="pb-grid" id="comboStatsGrid"></div>
+      <div class="empty hidden" id="comboEmpty">Log a session in Foul Shots or 3-Pointers to see your overview.</div>
+    </section>
+
+    <section class="card">
+      <h2>Progress · All Sessions</h2>
+      <div class="chart-legend">
+        <span><span class="legend-dot" style="background:var(--accent-white)"></span>Combo</span>
+        <span><span class="legend-dot" style="background:var(--accent-green)"></span>Foul Shots</span>
+        <span><span class="legend-dot" style="background:var(--accent-blue)"></span>3-Pointers</span>
+        <span><span class="legend-dot" style="background:var(--accent-pink)"></span>Layups</span>
+        <span><span class="legend-dot" style="background:var(--accent-yellow)"></span>Mid-Range</span>
+      </div>
+      <div id="comboChartWrap"><canvas id="comboChart" class="chart-canvas"></canvas></div>
+      <div class="empty hidden" id="comboChartEmpty">No sessions logged yet.</div>
+    </section>
+  </div>
+
+  <!-- ================= FOUL SHOTS PAGE ================= -->
+  <div class="page" data-page-panel="foul" id="pageFoul"></div>
+
+  <!-- ================= 3-POINTERS PAGE ================= -->
+  <div class="page theme-blue" data-page-panel="three" id="pageThree"></div>
+
+  <!-- ================= LAYUPS PAGE ================= -->
+  <div class="page theme-pink" data-page-panel="layup" id="pageLayup"></div>
+
+  <!-- ================= MID-RANGE PAGE ================= -->
+  <div class="page theme-yellow" data-page-panel="mid" id="pageMid"></div>
+
+  <p class="install-note">Tip: tap the Share icon in Safari → "Add to Home Screen" to launch this like an app. Your data is saved on this device only.</p>
+
+</main>
+
+<script>
+(function(){
+  const SHOTS_PER_ROUND = 10;
+  const LOW_COLOR = '#E8642C';
+
+  function debounce(fn, wait){
+    let t;
+    return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), wait); };
+  }
+
+  // Notes are user-typed free text, so escape before inserting into markup.
+  function escapeHTML(str){
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  // ---------- Shared helpers ----------
+  function todayISO(){
+    const d = new Date();
+    const off = d.getTimezoneOffset();
+    const local = new Date(d.getTime() - off*60000);
+    return local.toISOString().slice(0,10);
+  }
+  function fmtDate(iso){
+    const [y,m,d] = iso.split('-').map(Number);
+    const dt = new Date(y, m-1, d);
+    return dt.toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
+  }
+  function monthLabel(ym){
+    const [y,m] = ym.split('-').map(Number);
+    const dt = new Date(y, m-1, 1);
+    return dt.toLocaleDateString(undefined, { month:'long', year:'numeric' });
+  }
+  function statColor(pct){
+    return pct >= 50 ? 'var(--orange)' : 'var(--low)';
+  }
+  function drawThresholdLine(ctx, xs, ys, values, threshold, colorAbove, colorBelow, lineWidth){
+    ctx.lineWidth = lineWidth;
+    for(let i=0;i<xs.length-1;i++){
+      const v1=values[i], v2=values[i+1];
+      const x1=xs[i], y1=ys[i], x2=xs[i+1], y2=ys[i+1];
+      const side1 = v1 >= threshold, side2 = v2 >= threshold;
+      if(side1 === side2){
+        ctx.strokeStyle = side1 ? colorAbove : colorBelow;
+        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+      } else {
+        const t = (threshold - v1) / (v2 - v1);
+        const xi = x1 + (x2-x1)*t;
+        const yi = y1 + (y2-y1)*t;
+        ctx.strokeStyle = side1 ? colorAbove : colorBelow;
+        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(xi,yi); ctx.stroke();
+        ctx.strokeStyle = side2 ? colorAbove : colorBelow;
+        ctx.beginPath(); ctx.moveTo(xi,yi); ctx.lineTo(x2,y2); ctx.stroke();
+      }
+    }
+  }
+  function showSavedToast(message){
+    let toast = document.getElementById('savedToast');
+    if(!toast){
+      toast = document.createElement('div');
+      toast.id = 'savedToast';
+      toast.style.cssText = `
+        position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+        background: #3ECF72; color: #0B1F12; font-weight: 800; font-size: 13px;
+        padding: 9px 16px; border-radius: 999px; z-index: 999; opacity: 0;
+        transition: opacity 0.25s ease; pointer-events: none;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.35);`;
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message || 'Session saved ✓';
+    toast.style.opacity = '1';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 2200);
+  }
+
+  // ---------- Backup helpers (shared) ----------
+  const UNSAVED_KEY = 'hoops_sessions_since_backup';
+  const BACKUP_THRESHOLD = 3;
+
+  const BACKUP_KEYS = {
+    foul: 'ft_tracker_sessions_v1',
+    three: 'tp_tracker_sessions_v1',
+    layup: 'lay_tracker_sessions_v1',
+    mid: 'mid_tracker_sessions_v1'
+  };
+
+  function buildBackupPayload(){
+    try {
+      const out = {};
+      Object.keys(BACKUP_KEYS).forEach(k => {
+        out[k] = JSON.parse(localStorage.getItem(BACKUP_KEYS[k]) || '[]');
+      });
+      return JSON.stringify(out);
+    } catch(e){ return null; }
+  }
+
+  function getUnsavedCount(){
+    try { return parseInt(localStorage.getItem(UNSAVED_KEY) || '0', 10) || 0; } catch(e){ return 0; }
+  }
+  function bumpUnsavedCount(){
+    try { localStorage.setItem(UNSAVED_KEY, String(getUnsavedCount() + 1)); } catch(e){}
+    updateBackupBanner();
+  }
+  function clearUnsavedCount(){
+    try { localStorage.setItem(UNSAVED_KEY, '0'); } catch(e){}
+    updateBackupBanner();
+  }
+
+  function updateBackupBanner(){
+    const banner = document.getElementById('backupBanner');
+    const text = document.getElementById('backupBannerText');
+    if(!banner) return;
+    const n = getUnsavedCount();
+    if(n >= BACKUP_THRESHOLD){
+      text.textContent = `${n} session${n===1?'':'s'} logged since your last backup. Save a copy to Notes so you don't lose them.`;
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  // Opens the iOS share sheet so the backup text can be saved straight into Notes.
+  async function shareBackup(){
+    const json = buildBackupPayload();
+    if(json === null){ showSavedToast('Storage is restricted in this view'); return; }
+    const stamp = new Date().toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
+    const body = `HOOPS backup — ${stamp}\n\nPaste this whole block into the Restore box in HOOPS settings to bring your sessions back.\n\n${json}`;
+    if(navigator.share){
+      try {
+        await navigator.share({ title: `HOOPS backup ${stamp}`, text: body });
+        clearUnsavedCount();
+        showSavedToast('Backup shared ✓');
+        return;
+      } catch(e){
+        if(e && e.name === 'AbortError') return; // user cancelled the share sheet
+      }
+    }
+    // Fallback when the share sheet isn't available
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try {
+        await navigator.clipboard.writeText(body);
+        clearUnsavedCount();
+        showSavedToast('Backup copied — paste into Notes');
+        return;
+      } catch(e){}
+    }
+    const ta = document.getElementById('backupText');
+    if(ta){ ta.value = json; ta.select(); }
+    showSavedToast('Backup ready below — copy manually');
+  }
+
+  // ---------- Per-tracker HTML template ----------
+  function trackerTemplate(sfx, heading, unitLabel){
+    return `
+    <section class="card" id="setupCard${sfx}">
+      <div id="newSessionPrompt${sfx}">
+        <h2>Log Practice</h2>
+        <button class="btn" id="newSessionBtn${sfx}">+ New Session</button>
+      </div>
+      <div class="hidden" id="newSessionForm${sfx}">
+        <h2>New Session</h2>
+        <div class="row">
+          <div>
+            <label for="sessionDate${sfx}">Date</label>
+            <input type="date" id="sessionDate${sfx}">
+          </div>
+          <div>
+            <label for="numRounds${sfx}">Rounds (10 ${unitLabel} each)</label>
+            <input type="number" id="numRounds${sfx}" min="1" max="30" value="5" inputmode="numeric">
+          </div>
+        </div>
+        <button class="btn" id="setRoundsBtn${sfx}">Set Rounds &amp; Start</button>
+        <button class="btn secondary" id="cancelNewSessionBtn${sfx}">Cancel</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="entryCard${sfx}">
+      <h2>Enter Makes Per Round</h2>
+      <div class="round-list" id="roundList${sfx}"></div>
+      <label for="sessionNotes${sfx}" style="margin-top:8px;">Notes (optional)</label>
+      <textarea id="sessionNotes${sfx}" rows="2" class="notes-input" placeholder="Windy, new shoes, tired legs..."></textarea>
+      <div class="live-total">
+        <span style="font-size:13px;color:var(--line);font-weight:600;">Session Total</span>
+        <span class="big" id="liveTotal${sfx}">0/0 · 0%</span>
+      </div>
+      <button class="btn" id="saveSessionBtn${sfx}">Save Session</button>
+      <button class="btn secondary" id="cancelSessionBtn${sfx}">Cancel</button>
+    </section>
+
+    <section class="card hidden" id="editCard${sfx}">
+      <h2>Edit Session</h2>
+      <label for="editDate${sfx}">Date</label>
+      <input type="date" id="editDate${sfx}">
+      <div class="round-list" id="editRoundList${sfx}" style="margin-top:14px;"></div>
+      <button class="btn secondary" id="addEditRoundBtn${sfx}">+ Add Round</button>
+      <label for="editNotes${sfx}" style="margin-top:14px;">Notes</label>
+      <textarea id="editNotes${sfx}" rows="2" class="notes-input" placeholder="Windy, new shoes, tired legs..."></textarea>
+      <div class="live-total">
+        <span style="font-size:13px;color:var(--line);font-weight:600;">Session Total</span>
+        <span class="big" id="editLiveTotal${sfx}">0/0 · 0%</span>
+      </div>
+      <button class="btn" id="saveEditBtn${sfx}">Save Changes</button>
+      <button class="btn secondary" id="cancelEditBtn${sfx}">Cancel</button>
+      <button class="btn ghost" id="deleteEditBtn${sfx}" style="width:100%;margin-top:10px;justify-content:center;">Delete Session</button>
+    </section>
+
+    <section class="card">
+      <h2>Personal Bests</h2>
+      <div class="pb-grid" id="pbGrid${sfx}">
+        <div class="pb-tile"><span class="num">—</span><span class="lbl">Best Round</span><span class="sub">—</span></div>
+        <div class="pb-tile"><span class="num">—</span><span class="lbl">Best Session</span><span class="sub">—</span></div>
+        <div class="pb-tile"><span class="num">—</span><span class="lbl">Career Avg</span><span class="sub">—</span></div>
+        <div class="pb-tile"><span class="num">—</span><span class="lbl">Total Throws</span><span class="sub">—</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Stats Breakdown</h2>
+      <div class="tabs" id="periodTabs${sfx}">
+        <button type="button" data-period="all" class="active">All Time</button>
+        <button type="button" data-period="year">By Year</button>
+        <button type="button" data-period="month">By Month</button>
+      </div>
+      <select id="periodSelect${sfx}" class="period-select hidden"></select>
+      <div class="pb-grid" id="periodStatsGrid${sfx}"></div>
+      <div class="zone-callout hidden" id="zoneCallout${sfx}"></div>
+      <div class="empty hidden" id="periodEmpty${sfx}">No sessions logged for this period yet.</div>
+    </section>
+
+    <section class="card">
+      <h2>Progress · Session Accuracy</h2>
+      <div class="goal-row">
+        <label for="goalInput${sfx}" style="margin:0;">Goal %</label>
+        <input type="number" id="goalInput${sfx}" min="0" max="100" inputmode="numeric" placeholder="none">
+        <span class="goal-hint" id="goalHint${sfx}"></span>
+      </div>
+      <div id="chartWrap${sfx}">
+        <canvas id="chart${sfx}" class="chart-canvas"></canvas>
+      </div>
+      <div class="empty hidden" id="chartEmpty${sfx}">Log a session to start your progress line.</div>
+    </section>
+
+    <section class="card">
+      <h2>Session History</h2>
+      <div id="historyList${sfx}"></div>
+      <div class="empty hidden" id="historyEmpty${sfx}">No sessions yet. Your first one will show up here.</div>
+    </section>
+    `;
+  }
+
+  document.getElementById('pageFoul').innerHTML = trackerTemplate('', 'Foul Shots', 'shots');
+  document.getElementById('pageThree').innerHTML = trackerTemplate('3', '3-Pointers', 'shots');
+  document.getElementById('pageLayup').innerHTML = trackerTemplate('L', 'Layups', 'attempts');
+  document.getElementById('pageMid').innerHTML = trackerTemplate('M', 'Mid-Range', 'shots');
+
+  // ---------- Tracker factory ----------
+  function createTracker(cfg){
+    const sfx = cfg.suffix;
+    const STORAGE_KEY = cfg.storageKey;
+    const HIGH_COLOR = cfg.highColor;
+    const HIGH_COLOR_DOT = cfg.highDotColor;
+    const $ = (name) => document.getElementById(name + sfx);
+
+    let sessions = loadSessions();
+    let pendingRounds = [];
+    const ZONES = cfg.zones || [];
+    const HAS_ZONES = ZONES.length > 0;
+    const ZONE_NAMES = { L: 'Left', C: 'Center', R: 'Right' };
+    let pendingZones = [];
+    let editZones = [];
+
+    function zonePickerHTML(current, idx, scope){
+      return `<div class="zone-pick">` + ZONES.map(z =>
+        `<button type="button" data-zone="${z}" data-zidx="${idx}" data-zscope="${scope}" class="${current===z?'active':''}" aria-label="${ZONE_NAMES[z]} for round ${idx+1}">${z}</button>`
+      ).join('') + `</div>`;
+    }
+
+    // Older sessions saved before zones existed have no zones array — treat them as unspecified.
+    function zonesOf(sess){
+      if(Array.isArray(sess.zones) && sess.zones.length === sess.rounds.length) return sess.zones;
+      return sess.rounds.map(() => null);
+    }
+
+    function loadSessions(){
+      try{ const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; }
+      catch(e){ return []; }
+    }
+    function saveSessions(){
+      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions)); }
+      catch(e){ alert('Could not save session — storage may be full.'); }
+    }
+    function sessionTotals(sess){
+      const makes = sess.rounds.reduce((a,b)=>a+b,0);
+      const shots = sess.rounds.length * SHOTS_PER_ROUND;
+      const pct = shots ? (makes/shots*100) : 0;
+      return { makes, shots, pct };
+    }
+
+    // ---- setup card ----
+    const sessionDateInput = $('sessionDate');
+    const numRoundsInput = $('numRounds');
+    const setRoundsBtn = $('setRoundsBtn');
+    const setupCard = $('setupCard');
+    const entryCard = $('entryCard');
+    const roundList = $('roundList');
+    const liveTotal = $('liveTotal');
+    const saveSessionBtn = $('saveSessionBtn');
+    const cancelSessionBtn = $('cancelSessionBtn');
+    const newSessionPrompt = $('newSessionPrompt');
+    const newSessionForm = $('newSessionForm');
+    const newSessionBtn = $('newSessionBtn');
+    const cancelNewSessionBtn = $('cancelNewSessionBtn');
+    const sessionNotes = $('sessionNotes');
+    const goalInput = $('goalInput');
+    const goalHint = $('goalHint');
+    const GOAL_KEY = 'hoops_goal_' + (sfx || 'foul');
+
+    sessionDateInput.value = todayISO();
+
+    function showSetupPrompt(){ newSessionForm.classList.add('hidden'); newSessionPrompt.classList.remove('hidden'); }
+    function showSetupForm(){ newSessionPrompt.classList.add('hidden'); newSessionForm.classList.remove('hidden'); }
+
+    newSessionBtn.addEventListener('click', showSetupForm);
+    cancelNewSessionBtn.addEventListener('click', showSetupPrompt);
+
+    setRoundsBtn.addEventListener('click', () => {
+      let n = parseInt(numRoundsInput.value, 10);
+      if(!n || n < 1) n = 1;
+      if(n > 30) n = 30;
+      numRoundsInput.value = n;
+      pendingRounds = new Array(n).fill(0);
+      pendingZones = new Array(n).fill(ZONES.includes('C') ? 'C' : (ZONES[0] || null));
+      sessionNotes.value = '';
+      renderRoundList();
+      setupCard.classList.add('hidden');
+      entryCard.classList.remove('hidden');
+      entryCard.scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+
+    cancelSessionBtn.addEventListener('click', () => {
+      entryCard.classList.add('hidden');
+      setupCard.classList.remove('hidden');
+      showSetupPrompt();
+    });
+
+    function renderRoundList(){
+      roundList.innerHTML = '';
+      pendingRounds.forEach((val, idx) => {
+        const row = document.createElement('div');
+        row.className = 'round-row' + (HAS_ZONES ? ' has-zone' : '');
+        row.innerHTML = `
+          <span class="rlabel">Round ${idx+1}</span>
+          ${HAS_ZONES ? zonePickerHTML(pendingZones[idx], idx, 'p') : ''}
+          <div class="stepper">
+            <button type="button" data-act="dec" data-idx="${idx}" aria-label="Decrease makes for round ${idx+1}">−</button>
+            <span class="val" id="rval${sfx}-${idx}">${val}</span>
+            <span class="of10">/ 10</span>
+            <button type="button" data-act="inc" data-idx="${idx}" aria-label="Increase makes for round ${idx+1}">+</button>
+          </div>`;
+        roundList.appendChild(row);
+      });
+      updateLiveTotal();
+    }
+
+    roundList.addEventListener('click', (e) => {
+      const zoneBtn = e.target.closest('button[data-zone]');
+      if(zoneBtn){
+        const zidx = parseInt(zoneBtn.dataset.zidx, 10);
+        pendingZones[zidx] = zoneBtn.dataset.zone;
+        renderRoundList();
+        return;
+      }
+      const btn = e.target.closest('button[data-act]');
+      if(!btn) return;
+      const idx = parseInt(btn.dataset.idx, 10);
+      const act = btn.dataset.act;
+      if(act === 'inc' && pendingRounds[idx] < SHOTS_PER_ROUND) pendingRounds[idx]++;
+      if(act === 'dec' && pendingRounds[idx] > 0) pendingRounds[idx]--;
+      document.getElementById(`rval${sfx}-${idx}`).textContent = pendingRounds[idx];
+      updateLiveTotal();
+    });
+
+    function updateLiveTotal(){
+      const makes = pendingRounds.reduce((a,b)=>a+b,0);
+      const shots = pendingRounds.length * SHOTS_PER_ROUND;
+      const pct = shots ? Math.round((makes/shots)*100) : 0;
+      liveTotal.textContent = `${makes}/${shots} · ${pct}%`;
+      liveTotal.style.color = statColor(pct);
+    }
+
+    saveSessionBtn.addEventListener('click', () => {
+      const date = sessionDateInput.value || todayISO();
+      const session = { id: Date.now(), date, rounds: pendingRounds.slice(), loggedAt: new Date().toISOString() };
+      if(HAS_ZONES) session.zones = pendingZones.slice();
+      const noteText = sessionNotes.value.trim();
+      if(noteText) session.notes = noteText;
+      sessions.push(session);
+      sessions.sort((a,b) => a.date.localeCompare(b.date) || a.loggedAt.localeCompare(b.loggedAt));
+      saveSessions();
+      entryCard.classList.add('hidden');
+      setupCard.classList.remove('hidden');
+      showSetupPrompt();
+      numRoundsInput.value = pendingRounds.length;
+      pendingRounds = [];
+      renderAll();
+      bumpUnsavedCount();
+      showSavedToast('Session saved ✓ — add another below');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setupCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // ---- edit card ----
+    const editCard = $('editCard');
+    const editDateInput = $('editDate');
+    const editRoundList = $('editRoundList');
+    const editLiveTotal = $('editLiveTotal');
+    const addEditRoundBtn = $('addEditRoundBtn');
+    const saveEditBtn = $('saveEditBtn');
+    const cancelEditBtn = $('cancelEditBtn');
+    const deleteEditBtn = $('deleteEditBtn');
+    const editNotes = $('editNotes');
+
+    let editingId = null;
+    let editRounds = [];
+
+    function openEditCard(id){
+      const s = sessions.find(x => x.id === id);
+      if(!s) return;
+      editingId = id;
+      editRounds = s.rounds.slice();
+      editZones = zonesOf(s).map(z => (z && ZONES.includes(z)) ? z : (ZONES.includes('C') ? 'C' : (ZONES[0] || null)));
+      editDateInput.value = s.date;
+      editNotes.value = s.notes || '';
+      renderEditRoundList();
+      setupCard.classList.add('hidden');
+      entryCard.classList.add('hidden');
+      editCard.classList.remove('hidden');
+      editCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function closeEditCard(){
+      editCard.classList.add('hidden');
+      setupCard.classList.remove('hidden');
+      showSetupPrompt();
+      editingId = null;
+      editRounds = [];
+    }
+    function renderEditRoundList(){
+      editRoundList.innerHTML = '';
+      editRounds.forEach((val, idx) => {
+        const row = document.createElement('div');
+        row.className = 'round-row' + (HAS_ZONES ? ' has-zone' : '');
+        const canRemove = editRounds.length > 1;
+        row.innerHTML = `
+          <span class="rlabel">Round ${idx+1}</span>
+          ${HAS_ZONES ? zonePickerHTML(editZones[idx], idx, 'e') : ''}
+          <div class="stepper">
+            <button type="button" data-act="dec" data-idx="${idx}" aria-label="Decrease makes for round ${idx+1}">−</button>
+            <span class="val" id="erval${sfx}-${idx}">${val}</span>
+            <span class="of10">/ 10</span>
+            <button type="button" data-act="inc" data-idx="${idx}" aria-label="Increase makes for round ${idx+1}">+</button>
+            ${canRemove ? `<button type="button" data-act="remove" data-idx="${idx}" aria-label="Remove round ${idx+1}" style="color:var(--low);border-color:var(--low);">×</button>` : ''}
+          </div>`;
+        editRoundList.appendChild(row);
+      });
+      updateEditLiveTotal();
+    }
+    editRoundList.addEventListener('click', (e) => {
+      const zoneBtn = e.target.closest('button[data-zone]');
+      if(zoneBtn){
+        const zidx = parseInt(zoneBtn.dataset.zidx, 10);
+        editZones[zidx] = zoneBtn.dataset.zone;
+        renderEditRoundList();
+        return;
+      }
+      const btn = e.target.closest('button[data-act]');
+      if(!btn) return;
+      const idx = parseInt(btn.dataset.idx, 10);
+      const act = btn.dataset.act;
+      if(act === 'inc' && editRounds[idx] < SHOTS_PER_ROUND) editRounds[idx]++;
+      if(act === 'dec' && editRounds[idx] > 0) editRounds[idx]--;
+      if(act === 'remove' && editRounds.length > 1){
+        editRounds.splice(idx,1);
+        editZones.splice(idx,1);
+        renderEditRoundList();
+        return;
+      }
+      document.getElementById(`erval${sfx}-${idx}`).textContent = editRounds[idx];
+      updateEditLiveTotal();
+    });
+    function updateEditLiveTotal(){
+      const makes = editRounds.reduce((a,b)=>a+b,0);
+      const shots = editRounds.length * SHOTS_PER_ROUND;
+      const pct = shots ? Math.round((makes/shots)*100) : 0;
+      editLiveTotal.textContent = `${makes}/${shots} · ${pct}%`;
+      editLiveTotal.style.color = statColor(pct);
+    }
+    addEditRoundBtn.addEventListener('click', () => {
+      if(editRounds.length >= 30) return;
+      editRounds.push(0);
+      editZones.push(ZONES.includes('C') ? 'C' : (ZONES[0] || null));
+      renderEditRoundList();
+    });
+    saveEditBtn.addEventListener('click', () => {
+      const s = sessions.find(x => x.id === editingId);
+      if(!s) return;
+      s.date = editDateInput.value || s.date;
+      s.rounds = editRounds.slice();
+      if(HAS_ZONES) s.zones = editZones.slice();
+      const editedNote = editNotes.value.trim();
+      if(editedNote) s.notes = editedNote; else delete s.notes;
+      sessions.sort((a,b) => a.date.localeCompare(b.date) || a.loggedAt.localeCompare(b.loggedAt));
+      saveSessions();
+      closeEditCard();
+      renderAll();
+      showSavedToast('Session updated ✓');
+    });
+    cancelEditBtn.addEventListener('click', closeEditCard);
+    deleteEditBtn.addEventListener('click', () => {
+      if(confirm('Delete this session? This cannot be undone.')){
+        sessions = sessions.filter(x => x.id !== editingId);
+        saveSessions();
+        closeEditCard();
+        renderAll();
+        showSavedToast('Session deleted');
+      }
+    });
+
+    // ---- goal ----
+    function getGoal(){
+      try {
+        const v = parseInt(localStorage.getItem(GOAL_KEY) || '', 10);
+        return (v >= 0 && v <= 100) ? v : null;
+      } catch(e){ return null; }
+    }
+    function setGoal(v){
+      try {
+        if(v === null) localStorage.removeItem(GOAL_KEY);
+        else localStorage.setItem(GOAL_KEY, String(v));
+      } catch(e){}
+    }
+    goalInput.value = getGoal() === null ? '' : getGoal();
+    goalInput.addEventListener('change', () => {
+      const raw = goalInput.value.trim();
+      if(raw === ''){ setGoal(null); }
+      else {
+        let v = parseInt(raw, 10);
+        if(isNaN(v)) v = 0;
+        v = Math.max(0, Math.min(100, v));
+        goalInput.value = v;
+        setGoal(v);
+      }
+      renderChart();
+      updateGoalHint();
+    });
+    function updateGoalHint(){
+      const goal = getGoal();
+      if(goal === null){ goalHint.textContent = 'Set a target to show it on the chart.'; return; }
+      if(sessions.length === 0){ goalHint.textContent = `Target ${goal}%.`; return; }
+      const hit = sessions.filter(s => sessionTotals(s).pct >= goal).length;
+      goalHint.textContent = `Hit in ${hit} of ${sessions.length} session${sessions.length===1?'':'s'}.`;
+    }
+
+    // ---- zone callout ----
+    function renderZoneCallout(g){
+      const el = $('zoneCallout');
+      if(!el) return;
+      if(!HAS_ZONES){ el.classList.add('hidden'); return; }
+      const withData = ZONES
+        .map(z => ({ z, ...g.zoneTotals[z], pct: g.zoneTotals[z].shots ? (g.zoneTotals[z].makes/g.zoneTotals[z].shots*100) : null }))
+        .filter(o => o.pct !== null);
+      if(withData.length < 2){ el.classList.add('hidden'); return; }
+      withData.sort((a,b) => b.pct - a.pct);
+      const best = withData[0], worst = withData[withData.length-1];
+      const gap = Math.round(best.pct - worst.pct);
+      if(gap === 0){
+        el.innerHTML = `Your zones are even right now — all within a point of each other.`;
+      } else {
+        el.innerHTML = `Strongest from <strong>${ZONE_NAMES[best.z]}</strong> at ${Math.round(best.pct)}%. Weakest from <strong>${ZONE_NAMES[worst.z]}</strong> at ${Math.round(worst.pct)}% — a ${gap} point gap worth practising.`;
+      }
+      el.classList.remove('hidden');
+    }
+
+    // ---- personal bests ----
+    function renderPBs(){
+      const grid = $('pbGrid');
+      if(sessions.length === 0){
+        grid.innerHTML = `
+          <div class="pb-tile"><span class="num">—</span><span class="lbl">Best Round</span><span class="sub">—</span></div>
+          <div class="pb-tile"><span class="num">—</span><span class="lbl">Best Session</span><span class="sub">—</span></div>
+          <div class="pb-tile"><span class="num">—</span><span class="lbl">Career Avg</span><span class="sub">—</span></div>
+          <div class="pb-tile"><span class="num">—</span><span class="lbl">Total Throws</span><span class="sub">—</span></div>`;
+        return;
+      }
+      let bestRound = { makes: -1, date: '' };
+      let bestSession = { pct: -1, date: '' };
+      let totalMakes = 0, totalShots = 0;
+      sessions.forEach(s => {
+        s.rounds.forEach(m => { if(m > bestRound.makes) bestRound = { makes: m, date: s.date }; });
+        const t = sessionTotals(s);
+        totalMakes += t.makes; totalShots += t.shots;
+        if(t.pct > bestSession.pct) bestSession = { pct: t.pct, date: s.date };
+      });
+      const careerPct = totalShots ? Math.round((totalMakes/totalShots)*100) : 0;
+      const bestRoundPct = bestRound.makes * 10;
+      grid.innerHTML = `
+        <div class="pb-tile">
+          <span class="num" style="color:${statColor(bestRoundPct)}">${bestRound.makes}/10</span>
+          <span class="lbl">Best Round</span>
+          <span class="sub">${fmtDate(bestRound.date)}</span>
+        </div>
+        <div class="pb-tile">
+          <span class="num" style="color:${statColor(bestSession.pct)}">${Math.round(bestSession.pct)}%</span>
+          <span class="lbl">Best Session</span>
+          <span class="sub">${fmtDate(bestSession.date)}</span>
+        </div>
+        <div class="pb-tile">
+          <span class="num" style="color:${statColor(careerPct)}">${careerPct}%</span>
+          <span class="lbl">Career Avg</span>
+          <span class="sub">${totalMakes}/${totalShots} shots</span>
+        </div>
+        <div class="pb-tile">
+          <span class="num">${totalShots}</span>
+          <span class="lbl">Total Throws</span>
+          <span class="sub">${sessions.length} session${sessions.length===1?'':'s'}</span>
+        </div>`;
+    }
+
+    // ---- stats by period ----
+    let periodMode = 'all';
+    const periodTabs = $('periodTabs');
+    const periodSelect = $('periodSelect');
+    const periodStatsGrid = $('periodStatsGrid');
+    const periodEmpty = $('periodEmpty');
+
+    periodTabs.querySelectorAll('button[data-period]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        periodMode = btn.dataset.period;
+        periodTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+        renderPeriodStats();
+      });
+    });
+    periodSelect.addEventListener('change', renderPeriodStats);
+
+    function getYearsList(){ return [...new Set(sessions.map(s => s.date.slice(0,4)))].sort().reverse(); }
+    function getMonthsList(){ return [...new Set(sessions.map(s => s.date.slice(0,7)))].sort().reverse(); }
+    function computeGroupStats(list){
+      let makes=0, shots=0, bestRound=-1, bestSessionPct=-1;
+      const zoneTotals = {};
+      ZONES.forEach(z => { zoneTotals[z] = { makes:0, shots:0 }; });
+      list.forEach(s => {
+        const t = sessionTotals(s);
+        makes += t.makes; shots += t.shots;
+        if(t.pct > bestSessionPct) bestSessionPct = t.pct;
+        s.rounds.forEach(m => { if(m > bestRound) bestRound = m; });
+        if(HAS_ZONES){
+          const zs = zonesOf(s);
+          s.rounds.forEach((m,i) => {
+            const z = zs[i];
+            if(z && zoneTotals[z]){ zoneTotals[z].makes += m; zoneTotals[z].shots += SHOTS_PER_ROUND; }
+          });
+        }
+      });
+      const pct = shots ? Math.round((makes/shots)*100) : 0;
+      return { count:list.length, makes, shots, pct, bestRound: bestRound<0?0:bestRound, bestSessionPct: bestSessionPct<0?0:Math.round(bestSessionPct), zoneTotals };
+    }
+    function renderPeriodStats(){
+      if(sessions.length === 0){
+        periodSelect.classList.add('hidden');
+        periodStatsGrid.classList.add('hidden');
+        periodEmpty.classList.remove('hidden');
+        const zc0 = $('zoneCallout'); if(zc0) zc0.classList.add('hidden');
+        return;
+      }
+      let list = sessions;
+      let subLabel = 'All logged sessions';
+      if(periodMode === 'all'){
+        periodSelect.classList.add('hidden');
+      } else if(periodMode === 'year'){
+        periodSelect.classList.remove('hidden');
+        const years = getYearsList();
+        const prevVal = periodSelect.dataset.mode === 'year' ? periodSelect.value : null;
+        periodSelect.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+        periodSelect.dataset.mode = 'year';
+        if(prevVal && years.includes(prevVal)) periodSelect.value = prevVal;
+        const chosen = periodSelect.value || years[0];
+        list = sessions.filter(s => s.date.slice(0,4) === chosen);
+        subLabel = chosen;
+      } else if(periodMode === 'month'){
+        periodSelect.classList.remove('hidden');
+        const months = getMonthsList();
+        const prevVal = periodSelect.dataset.mode === 'month' ? periodSelect.value : null;
+        periodSelect.innerHTML = months.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join('');
+        periodSelect.dataset.mode = 'month';
+        if(prevVal && months.includes(prevVal)) periodSelect.value = prevVal;
+        const chosen = periodSelect.value || months[0];
+        list = sessions.filter(s => s.date.slice(0,7) === chosen);
+        subLabel = monthLabel(chosen);
+      }
+      if(list.length === 0){
+        periodStatsGrid.classList.add('hidden');
+        periodEmpty.classList.remove('hidden');
+        const zc = $('zoneCallout'); if(zc) zc.classList.add('hidden');
+        return;
+      }
+      periodEmpty.classList.add('hidden');
+      periodStatsGrid.classList.remove('hidden');
+      const g = computeGroupStats(list);
+      periodStatsGrid.innerHTML = `
+        <div class="pb-tile">
+          <span class="num">${g.shots}</span>
+          <span class="lbl">Total Throws</span>
+          <span class="sub">${subLabel}</span>
+        </div>
+        <div class="pb-tile">
+          <span class="num" style="color:${statColor(g.pct)}">${g.pct}%</span>
+          <span class="lbl">Accuracy</span>
+          <span class="sub">${g.makes}/${g.shots} makes</span>
+        </div>
+        <div class="pb-tile">
+          <span class="num">${g.count}</span>
+          <span class="lbl">Sessions</span>
+          <span class="sub">logged</span>
+        </div>
+        <div class="pb-tile">
+          <span class="num" style="color:${statColor(g.bestSessionPct)}">${g.bestSessionPct}%</span>
+          <span class="lbl">Best Session</span>
+          <span class="sub">Best round ${g.bestRound}/10</span>
+        </div>` + (HAS_ZONES ? ZONES.map(z => {
+          const zt = g.zoneTotals[z];
+          const zpct = zt.shots ? Math.round((zt.makes/zt.shots)*100) : 0;
+          return `
+        <div class="pb-tile">
+          <span class="num" style="color:${zt.shots ? statColor(zpct) : 'var(--line-dim)'}">${zt.shots ? zpct+'%' : '—'}</span>
+          <span class="lbl">${ZONE_NAMES[z]}</span>
+          <span class="sub">${zt.shots ? zt.makes+'/'+zt.shots+' makes' : 'no rounds'}</span>
+        </div>`;
+        }).join('') : '');
+      renderZoneCallout(g);
+    }
+
+    // ---- history ----
+    function renderHistory(){
+      const list = $('historyList');
+      const empty = $('historyEmpty');
+      list.innerHTML = '';
+      if(sessions.length === 0){ empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+      const ordered = sessions.slice().reverse();
+      ordered.forEach(s => {
+        const t = sessionTotals(s);
+        const item = document.createElement('div');
+        item.className = 'session-item';
+        const zs = zonesOf(s);
+        const chips = s.rounds.map((m,i) => `<span class="chip" style="color:${statColor(m*10)}">R${i+1}${HAS_ZONES && zs[i] ? ' '+zs[i] : ''}: ${m}/10</span>`).join('');
+        item.innerHTML = `
+          <div class="session-top" data-toggle="${s.id}">
+            <div class="session-top-left">
+              <span class="session-date">${fmtDate(s.date)}</span>
+              <div class="session-meta">${s.rounds.length} round${s.rounds.length===1?'':'s'} · ${t.makes}/${t.shots} makes</div>
+            </div>
+            <div class="session-top-right">
+              <span class="session-pct" style="color:${statColor(t.pct)}">${Math.round(t.pct)}%</span>
+              <span class="chevron" id="chev${sfx}-${s.id}">▾</span>
+            </div>
+          </div>
+          <div class="round-chart-wrap">
+            <canvas class="round-chart" id="roundchart${sfx}-${s.id}"></canvas>
+            <div class="round-chart-label">Makes per round (0–10)</div>
+          </div>
+          <div class="session-rounds hidden" id="rounds${sfx}-${s.id}">${chips}</div>
+          ${s.notes ? `<div class="session-notes">${escapeHTML(s.notes)}</div>` : ''}
+          <div class="session-footer">
+            <button class="btn secondary" data-edit="${s.id}" style="width:auto;margin-top:0;padding:9px 16px;">Edit</button>
+          </div>`;
+        list.appendChild(item);
+      });
+      // Measure the shared width once (one forced layout) instead of once per canvas —
+      // every round-chart canvas has the same CSS width, so re-measuring each one
+      // individually was forcing a full page layout recalculation per session.
+      let sharedWidth = 0;
+      if(ordered.length){
+        const firstCanvas = document.getElementById(`roundchart${sfx}-${ordered[0].id}`);
+        if(firstCanvas) sharedWidth = firstCanvas.getBoundingClientRect().width || firstCanvas.parentElement.clientWidth;
+      }
+      ordered.forEach(s => drawRoundChart(`roundchart${sfx}-${s.id}`, s.rounds, sharedWidth));
+    }
+    $('historyList').addEventListener('click', (e) => {
+      const toggleEl = e.target.closest('[data-toggle]');
+      if(toggleEl){
+        const id = toggleEl.dataset.toggle;
+        document.getElementById(`rounds${sfx}-${id}`).classList.toggle('hidden');
+        document.getElementById(`chev${sfx}-${id}`).classList.toggle('open');
+        return;
+      }
+      const editBtn = e.target.closest('button[data-edit]');
+      if(editBtn){ openEditCard(Number(editBtn.dataset.edit)); }
+    });
+
+    function drawRoundChart(canvasId, rounds, knownWidth){
+      const canvas = document.getElementById(canvasId);
+      if(!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = knownWidth || canvas.getBoundingClientRect().width || canvas.parentElement.clientWidth;
+      const cssH = 46;
+      canvas.width = cssW * dpr; canvas.height = cssH * dpr;
+      canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px';
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.clearRect(0,0,cssW,cssH);
+      const padL = 4, padR = 4, padT = 6, padB = 6;
+      const plotW = cssW - padL - padR;
+      const plotH = cssH - padT - padB;
+      const n = rounds.length;
+      function xAt(i){ return padL + (n>1 ? i*(plotW/(n-1)) : plotW/2); }
+      function yAt(v){ return padT + plotH - (v/10)*plotH; }
+      ctx.strokeStyle = 'rgba(142,145,150,0.18)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, yAt(5)); ctx.lineTo(cssW - padR, yAt(5)); ctx.stroke();
+      const xs = rounds.map((v,i) => xAt(i));
+      const ys = rounds.map(v => yAt(v));
+      drawThresholdLine(ctx, xs, ys, rounds, 5, HIGH_COLOR, LOW_COLOR, 2);
+      rounds.forEach((v,i) => {
+        const x = xAt(i), y = yAt(v);
+        ctx.beginPath(); ctx.arc(x,y,2.6,0,Math.PI*2);
+        ctx.fillStyle = v >= 5 ? HIGH_COLOR_DOT : LOW_COLOR;
+        ctx.fill();
+      });
+    }
+    function renderAllRoundCharts(){
+      const ordered = sessions.slice().reverse();
+      if(!ordered.length) return;
+      const firstCanvas = document.getElementById(`roundchart${sfx}-${ordered[0].id}`);
+      const sharedWidth = firstCanvas ? (firstCanvas.getBoundingClientRect().width || firstCanvas.parentElement.clientWidth) : 0;
+      ordered.forEach(s => drawRoundChart(`roundchart${sfx}-${s.id}`, s.rounds, sharedWidth));
+    }
+
+    // ---- main progress chart ----
+    function renderChart(){
+      const canvas = $('chart');
+      const empty = $('chartEmpty');
+      const ctx = canvas.getContext('2d');
+      const wrap = $('chartWrap');
+      if(sessions.length === 0){ canvas.classList.add('hidden'); empty.classList.remove('hidden'); return; }
+      canvas.classList.remove('hidden'); empty.classList.add('hidden');
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = wrap.clientWidth;
+      const cssH = 200;
+      canvas.width = cssW * dpr; canvas.height = cssH * dpr;
+      canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px';
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.clearRect(0,0,cssW,cssH);
+      const ordered = sessions.slice();
+      const pts = ordered.map(s => sessionTotals(s).pct);
+      const padL = 34, padR = 10, padT = 14, padB = 26;
+      const plotW = cssW - padL - padR;
+      const plotH = cssH - padT - padB;
+      ctx.strokeStyle = 'rgba(142,145,150,0.20)';
+      ctx.fillStyle = '#8E9196';
+      ctx.font = '10px monospace';
+      ctx.lineWidth = 1;
+      [0,25,50,75,100].forEach(v => {
+        const y = padT + plotH - (v/100)*plotH;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(cssW - padR, y); ctx.stroke();
+        ctx.fillText(v + '%', 2, y+3);
+      });
+      const n = pts.length;
+      const stepX = n > 1 ? plotW/(n-1) : 0;
+      function xAt(i){ return padL + (n>1 ? i*stepX : plotW/2); }
+      function yAt(v){ return padT + plotH - (v/100)*plotH; }
+      const xs = pts.map((v,i) => xAt(i));
+      const ys = pts.map(v => yAt(v));
+      ctx.beginPath();
+      ctx.moveTo(xs[0], ys[0]);
+      for(let i=1;i<n;i++) ctx.lineTo(xs[i], ys[i]);
+      ctx.lineTo(xAt(n-1), padT+plotH);
+      ctx.lineTo(xAt(0), padT+plotH);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(62,207,114,0.08)';
+      ctx.fill();
+      drawThresholdLine(ctx, xs, ys, pts, 50, HIGH_COLOR, LOW_COLOR, 2.5);
+
+      // goal line
+      const goal = getGoal();
+      if(goal !== null){
+        const gy = yAt(goal);
+        ctx.save();
+        ctx.setLineDash([5,4]);
+        ctx.strokeStyle = 'rgba(255,122,51,0.9)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(cssW-padR, gy); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(255,122,51,0.95)';
+        ctx.font = 'bold 9px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText('GOAL ' + goal + '%', cssW - padR - 2, gy - 4);
+        ctx.textAlign = 'left';
+        ctx.restore();
+      }
+      pts.forEach((v,i) => {
+        const x = xAt(i), y = yAt(v);
+        ctx.beginPath(); ctx.arc(x,y,3.2,0,Math.PI*2);
+        ctx.fillStyle = v >= 50 ? HIGH_COLOR_DOT : LOW_COLOR;
+        ctx.fill();
+      });
+      ctx.fillStyle = '#8E9196';
+      ctx.font = '10px monospace';
+      const labelIdxs = n === 1 ? [0] : n === 2 ? [0,1] : [0, Math.floor((n-1)/2), n-1];
+      const seen = new Set();
+      labelIdxs.forEach(i => {
+        if(seen.has(i)) return; seen.add(i);
+        const label = fmtDate(ordered[i].date).replace(/, \d{4}/,'');
+        const x = xAt(i);
+        ctx.textAlign = i===0 ? 'left' : (i===n-1 ? 'right' : 'center');
+        ctx.fillText(label, x, cssH - 8);
+      });
+      ctx.textAlign = 'left';
+    }
+
+    function renderAll(){
+      renderPBs();
+      renderPeriodStats();
+      renderHistory();
+      renderChart();
+      updateGoalHint();
+      if(typeof renderComboPage === 'function') renderComboPage();
+    }
+
+    window.addEventListener('resize', debounce(() => { renderChart(); renderAllRoundCharts(); }, 150));
+    window.addEventListener('orientationchange', () => setTimeout(() => { renderChart(); renderAllRoundCharts(); }, 200));
+
+    return {
+      getSessions: () => sessions,
+      refresh: renderAll,
+      reloadFromStorage: () => { sessions = loadSessions(); renderAll(); },
+      addSession: (sess) => {
+        sessions.push(sess);
+        sessions.sort((a,b) => a.date.localeCompare(b.date) || a.loggedAt.localeCompare(b.loggedAt));
+        saveSessions();
+        renderAll();
+      }
+    };
+  }
+
+  const foulTracker = createTracker({ suffix: '', storageKey: 'ft_tracker_sessions_v1', highColor: '#3ECF72', highDotColor: '#3ECF72' });
+  const threeTracker = createTracker({ suffix: '3', storageKey: 'tp_tracker_sessions_v1', highColor: '#57A6FF', highDotColor: '#57A6FF', zones: ['L','C','R'] });
+  const layupTracker = createTracker({ suffix: 'L', storageKey: 'lay_tracker_sessions_v1', highColor: '#FF6FB5', highDotColor: '#FF6FB5', zones: ['L','R'] });
+  const midTracker  = createTracker({ suffix: 'M', storageKey: 'mid_tracker_sessions_v1', highColor: '#FFC53D', highDotColor: '#FFC53D', zones: ['L','C','R'] });
+
+  // ---------- Main nav ----------
+  const mainTabs = document.getElementById('mainTabs');
+  mainTabs.querySelectorAll('button[data-page]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.page;
+      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.dataset.pagePanel === target));
+      mainTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if(target === 'all') renderComboPage();
+    });
+  });
+
+  // ---------- Combo / All page ----------
+  let comboPeriodMode = 'all';
+  const comboPeriodTabs = document.getElementById('comboPeriodTabs');
+  const comboPeriodSelect = document.getElementById('comboPeriodSelect');
+  const comboStatsGrid = document.getElementById('comboStatsGrid');
+  const comboEmpty = document.getElementById('comboEmpty');
+
+  comboPeriodTabs.querySelectorAll('button[data-period]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      comboPeriodMode = btn.dataset.period;
+      comboPeriodTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      renderComboPage();
+    });
+  });
+  comboPeriodSelect.addEventListener('change', renderComboPage);
+
+  function sumAll(list){
+    let makes=0, shots=0;
+    list.forEach(s => { makes += s.rounds.reduce((a,b)=>a+b,0); shots += s.rounds.length*SHOTS_PER_ROUND; });
+    return { makes, shots };
+  }
+  function aggregateByDate(list){
+    const map = new Map();
+    list.forEach(s => {
+      const makes = s.rounds.reduce((a,b)=>a+b,0);
+      const shots = s.rounds.length*SHOTS_PER_ROUND;
+      const cur = map.get(s.date) || { makes:0, shots:0 };
+      cur.makes += makes; cur.shots += shots;
+      map.set(s.date, cur);
+    });
+    return map;
+  }
+  function filterByPeriod(list, mode, value){
+    if(mode === 'all') return list;
+    if(mode === 'year') return list.filter(s => s.date.slice(0,4) === value);
+    if(mode === 'month') return list.filter(s => s.date.slice(0,7) === value);
+    return list;
+  }
+
+  const TRACKER_DEFS = [
+    { key:'foul',  label:'Foul Shots', color:'var(--accent-green)', line:'#3ECF72', dot:'#3ECF72' },
+    { key:'three', label:'3-Pointers', color:'var(--accent-blue)',  line:'#57A6FF', dot:'#57A6FF' },
+    { key:'layup', label:'Layups',     color:'var(--accent-pink)',  line:'#FF6FB5', dot:'#FF6FB5' },
+    { key:'mid',   label:'Mid-Range',  color:'var(--accent-yellow)',line:'#FFC53D', dot:'#FFC53D' }
+  ];
+
+  function allTrackerSessions(){
+    return {
+      foul: foulTracker.getSessions(),
+      three: threeTracker.getSessions(),
+      layup: layupTracker.getSessions(),
+      mid: midTracker.getSessions()
+    };
+  }
+
+  // Returns the period immediately before the selected one, for trend comparison.
+  function previousPeriodValue(mode, chosen){
+    if(mode === 'year') return String(parseInt(chosen,10) - 1);
+    if(mode === 'month'){
+      let [y,m] = chosen.split('-').map(Number);
+      m -= 1; if(m === 0){ m = 12; y -= 1; }
+      return `${y}-${String(m).padStart(2,'0')}`;
+    }
+    return null;
+  }
+
+  function pctOf(list){
+    const a = sumAll(list);
+    return a.shots ? (a.makes/a.shots*100) : null;
+  }
+
+  function renderComboPage(){
+    renderComboBests();
+    const all = allTrackerSessions();
+    const everySession = TRACKER_DEFS.flatMap(d => all[d.key]);
+
+    if(everySession.length === 0){
+      comboPeriodSelect.classList.add('hidden');
+      comboStatsGrid.classList.add('hidden');
+      comboEmpty.classList.remove('hidden');
+      renderComboChart([], {});
+      document.getElementById('comboChart').classList.add('hidden');
+      document.getElementById('comboChartEmpty').classList.remove('hidden');
+      return;
+    }
+    comboEmpty.classList.add('hidden');
+    comboStatsGrid.classList.remove('hidden');
+
+    let filtered = {};
+    let subLabel = 'All time';
+    let chosen = null;
+
+    if(comboPeriodMode === 'all'){
+      comboPeriodSelect.classList.add('hidden');
+      TRACKER_DEFS.forEach(d => { filtered[d.key] = all[d.key]; });
+    } else if(comboPeriodMode === 'year'){
+      comboPeriodSelect.classList.remove('hidden');
+      const years = [...new Set(everySession.map(s => s.date.slice(0,4)))].sort().reverse();
+      const prevVal = comboPeriodSelect.dataset.mode === 'year' ? comboPeriodSelect.value : null;
+      comboPeriodSelect.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+      comboPeriodSelect.dataset.mode = 'year';
+      if(prevVal && years.includes(prevVal)) comboPeriodSelect.value = prevVal;
+      chosen = comboPeriodSelect.value || years[0];
+      TRACKER_DEFS.forEach(d => { filtered[d.key] = filterByPeriod(all[d.key], 'year', chosen); });
+      subLabel = chosen;
+    } else {
+      comboPeriodSelect.classList.remove('hidden');
+      const months = [...new Set(everySession.map(s => s.date.slice(0,7)))].sort().reverse();
+      const prevVal = comboPeriodSelect.dataset.mode === 'month' ? comboPeriodSelect.value : null;
+      comboPeriodSelect.innerHTML = months.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join('');
+      comboPeriodSelect.dataset.mode = 'month';
+      if(prevVal && months.includes(prevVal)) comboPeriodSelect.value = prevVal;
+      chosen = comboPeriodSelect.value || months[0];
+      TRACKER_DEFS.forEach(d => { filtered[d.key] = filterByPeriod(all[d.key], 'month', chosen); });
+      subLabel = monthLabel(chosen);
+    }
+
+    const combinedList = TRACKER_DEFS.flatMap(d => filtered[d.key]);
+    const combinedAgg = sumAll(combinedList);
+    const combinedPct = combinedAgg.shots ? Math.round((combinedAgg.makes/combinedAgg.shots)*100) : 0;
+
+    // trend vs previous comparable period
+    let trendHTML = '';
+    let prevPct = null;
+    if(comboPeriodMode === 'all'){
+      // compare the most recent half of sessions against the earlier half
+      const sorted = combinedList.slice().sort((a,b) => a.date.localeCompare(b.date));
+      if(sorted.length >= 4){
+        const mid = Math.floor(sorted.length/2);
+        prevPct = pctOf(sorted.slice(0, mid));
+        const recentPct = pctOf(sorted.slice(mid));
+        if(prevPct !== null && recentPct !== null){
+          trendHTML = trendMarkup(recentPct - prevPct, 'recent vs earlier');
+        }
+      }
+    } else {
+      const prevVal2 = previousPeriodValue(comboPeriodMode, chosen);
+      if(prevVal2){
+        const prevList = TRACKER_DEFS.flatMap(d => filterByPeriod(all[d.key], comboPeriodMode, prevVal2));
+        prevPct = pctOf(prevList);
+        if(prevPct !== null){
+          trendHTML = trendMarkup(combinedPct - prevPct, comboPeriodMode === 'year' ? 'vs last year' : 'vs last month');
+        }
+      }
+    }
+
+    let tiles = `
+      <div class="pb-tile">
+        <span class="num">${combinedAgg.shots}</span>
+        <span class="lbl">Total Throws</span>
+        <span class="sub">${subLabel}</span>
+      </div>
+      <div class="pb-tile">
+        <span class="num" style="color:${statColor(combinedPct)}">${combinedPct}%</span>
+        <span class="lbl">Combined Accuracy</span>
+        <span class="sub">${combinedAgg.makes}/${combinedAgg.shots} makes</span>
+        ${trendHTML}
+      </div>`;
+
+    TRACKER_DEFS.forEach(d => {
+      const agg = sumAll(filtered[d.key]);
+      const p = agg.shots ? Math.round((agg.makes/agg.shots)*100) : null;
+      tiles += `
+      <div class="pb-tile">
+        <span class="num" style="color:${p===null?'var(--line-dim)':statColor(p)}">${p===null?'—':p+'%'}</span>
+        <span class="lbl">${d.label}</span>
+        <span class="sub">${agg.shots ? agg.makes+'/'+agg.shots+' makes' : 'no sessions'}</span>
+      </div>`;
+    });
+
+    comboStatsGrid.innerHTML = tiles;
+
+    // chart series by date
+    const dateSet = new Set(combinedList.map(s => s.date));
+    const dates = [...dateSet].sort();
+    const series = {};
+    TRACKER_DEFS.forEach(d => {
+      const byDate = aggregateByDate(filtered[d.key]);
+      series[d.key] = dates.map(dt => byDate.has(dt) ? Math.round((byDate.get(dt).makes/byDate.get(dt).shots)*100) : null);
+    });
+    series.combo = dates.map(dt => {
+      let makes=0, shots=0;
+      TRACKER_DEFS.forEach(d => {
+        const byDate = aggregateByDate(filtered[d.key]);
+        if(byDate.has(dt)){ makes += byDate.get(dt).makes; shots += byDate.get(dt).shots; }
+      });
+      return shots ? Math.round((makes/shots)*100) : null;
+    });
+
+    document.getElementById('comboChart').classList.remove('hidden');
+    document.getElementById('comboChartEmpty').classList.add('hidden');
+    renderComboChart(dates, series);
+  }
+
+  // ---------- All-time bests across every shot type ----------
+  function renderComboBests(){
+    const grid = document.getElementById('comboBestsGrid');
+    const all = allTrackerSessions();
+    const everySession = TRACKER_DEFS.flatMap(d => all[d.key]);
+
+    if(everySession.length === 0){
+      grid.classList.remove('hidden');
+      grid.innerHTML = `
+        <div class="pb-tile"><span class="num">—</span><span class="lbl">Best Shot Type</span><span class="sub">—</span></div>
+        <div class="pb-tile"><span class="num">—</span><span class="lbl">Most Accurate Day</span><span class="sub">—</span></div>
+        <div class="pb-tile"><span class="num">—</span><span class="lbl">Most Shots In A Day</span><span class="sub">—</span></div>
+        <div class="pb-tile"><span class="num">—</span><span class="lbl">Best Single Round</span><span class="sub">—</span></div>`;
+      return;
+    }
+    grid.classList.remove('hidden');
+
+    // 1. Best shot type — highest career accuracy, only counting types actually logged
+    let bestType = null;
+    TRACKER_DEFS.forEach(d => {
+      const agg = sumAll(all[d.key]);
+      if(!agg.shots) return;
+      const pct = agg.makes/agg.shots*100;
+      if(!bestType || pct > bestType.pct) bestType = { label: d.label, pct, makes: agg.makes, shots: agg.shots };
+    });
+
+    // 2 & 3. Day-level totals combined across all shot types
+    const byDay = new Map();
+    everySession.forEach(s => {
+      const makes = s.rounds.reduce((a,b)=>a+b,0);
+      const shots = s.rounds.length * SHOTS_PER_ROUND;
+      const cur = byDay.get(s.date) || { makes:0, shots:0 };
+      cur.makes += makes; cur.shots += shots;
+      byDay.set(s.date, cur);
+    });
+
+    // Most accurate day — require a meaningful sample so a single lucky round can't win
+    const MIN_SHOTS_FOR_DAY_RECORD = 20;
+    let bestDay = null, bestDayLowVolume = null;
+    byDay.forEach((v, date) => {
+      const pct = v.makes/v.shots*100;
+      const entry = { date, pct, makes: v.makes, shots: v.shots };
+      if(v.shots >= MIN_SHOTS_FOR_DAY_RECORD){
+        if(!bestDay || pct > bestDay.pct) bestDay = entry;
+      }
+      if(!bestDayLowVolume || pct > bestDayLowVolume.pct) bestDayLowVolume = entry;
+    });
+    const dayRecord = bestDay || bestDayLowVolume;
+
+    // Most shots in a day
+    let biggestDay = null;
+    byDay.forEach((v, date) => {
+      if(!biggestDay || v.shots > biggestDay.shots) biggestDay = { date, shots: v.shots, makes: v.makes };
+    });
+
+    // 4. Best single round anywhere
+    let bestRound = null;
+    TRACKER_DEFS.forEach(d => {
+      all[d.key].forEach(s => {
+        s.rounds.forEach((m, i) => {
+          if(!bestRound || m > bestRound.makes){
+            const z = Array.isArray(s.zones) && s.zones[i] ? s.zones[i] : null;
+            bestRound = { makes: m, label: d.label, date: s.date, zone: z };
+          }
+        });
+      });
+    });
+
+    const colorOf = key => {
+      const d = TRACKER_DEFS.find(x => x.label === key || x.key === key);
+      return d ? d.color : 'var(--accent-white)';
+    };
+    const bestTypeColor = colorOf(bestType.label);
+    const bestRoundColor = colorOf(bestRound.label);
+    const neutral = 'var(--accent-white)';
+
+    grid.innerHTML = `
+      <div class="pb-tile">
+        <span class="num" style="color:${bestTypeColor}">${Math.round(bestType.pct)}%</span>
+        <span class="lbl">Best Shot Type</span>
+        <span class="sub" style="color:${bestTypeColor}">${bestType.label} · ${bestType.makes}/${bestType.shots}</span>
+      </div>
+      <div class="pb-tile">
+        <span class="num" style="color:${neutral}">${Math.round(dayRecord.pct)}%</span>
+        <span class="lbl">Most Accurate Day</span>
+        <span class="sub" style="color:${neutral}">${fmtDate(dayRecord.date)} · ${dayRecord.makes}/${dayRecord.shots}</span>
+      </div>
+      <div class="pb-tile">
+        <span class="num" style="color:${neutral}">${biggestDay.shots}</span>
+        <span class="lbl">Most Shots In A Day</span>
+        <span class="sub" style="color:${neutral}">${fmtDate(biggestDay.date)} · ${biggestDay.makes} made</span>
+      </div>
+      <div class="pb-tile">
+        <span class="num" style="color:${bestRoundColor}">${bestRound.makes}/10</span>
+        <span class="lbl">Best Single Round</span>
+        <span class="sub" style="color:${bestRoundColor}">${bestRound.label}${bestRound.zone ? ' ('+ZONE_LABELS[bestRound.zone]+')' : ''} · ${fmtDate(bestRound.date)}</span>
+      </div>`;
+  }
+
+  function trendMarkup(delta, label){
+    const rounded = Math.round(delta);
+    if(rounded > 0) return `<span class="trend up">▲ ${rounded}% ${label}</span>`;
+    if(rounded < 0) return `<span class="trend down">▼ ${Math.abs(rounded)}% ${label}</span>`;
+    return `<span class="trend flat">— level ${label}</span>`;
+  }
+
+  // ---------- Multi-type session entry (All page) ----------
+  const SHOT_TYPES = {
+    foul:  { label:'Foul Shots', zones: [] },
+    three: { label:'3-Pointers', zones: ['L','C','R'] },
+    layup: { label:'Layups',     zones: ['L','R'] },
+    mid:   { label:'Mid-Range',  zones: ['L','C','R'] }
+  };
+  const ZONE_LABELS = { L:'Left', C:'Center', R:'Right' };
+
+  const comboSetupCard = document.getElementById('comboSetupCard');
+  const comboPrompt = document.getElementById('comboPrompt');
+  const comboForm = document.getElementById('comboForm');
+  const comboNewBtn = document.getElementById('comboNewBtn');
+  const comboCancelBtn = document.getElementById('comboCancelBtn');
+  const comboSaveBtn = document.getElementById('comboSaveBtn');
+  const comboAddBlockBtn = document.getElementById('comboAddBlockBtn');
+  const comboBlocksEl = document.getElementById('comboBlocks');
+  const comboDateInput = document.getElementById('comboDate');
+  const comboNotesInput = document.getElementById('comboNotes');
+  const comboLiveTotal = document.getElementById('comboLiveTotal');
+
+  let blocks = [];
+
+  function defaultZone(type){
+    const zs = SHOT_TYPES[type].zones;
+    if(!zs.length) return null;
+    return zs.includes('C') ? 'C' : zs[0];
+  }
+  function makeBlock(type){
+    const n = 3;
+    return {
+      type,
+      rounds: new Array(n).fill(0),
+      zones: new Array(n).fill(defaultZone(type))
+    };
+  }
+
+  comboNewBtn.addEventListener('click', () => {
+    comboDateInput.value = todayISO();
+    comboNotesInput.value = '';
+    blocks = [makeBlock('foul')];
+    renderBlocks();
+    comboPrompt.classList.add('hidden');
+    comboForm.classList.remove('hidden');
+  });
+
+  comboCancelBtn.addEventListener('click', () => {
+    comboForm.classList.add('hidden');
+    comboPrompt.classList.remove('hidden');
+    blocks = [];
+  });
+
+  comboAddBlockBtn.addEventListener('click', () => {
+    // default the new block to a type not already used, if one is free
+    const used = blocks.map(b => b.type);
+    const free = Object.keys(SHOT_TYPES).find(t => !used.includes(t)) || 'foul';
+    blocks.push(makeBlock(free));
+    renderBlocks();
+  });
+
+  function renderBlocks(){
+    comboBlocksEl.innerHTML = '';
+    blocks.forEach((b, bi) => {
+      const zs = SHOT_TYPES[b.type].zones;
+      const div = document.createElement('div');
+      div.className = 'block';
+      const rows = b.rounds.map((val, i) => `
+        <div class="round-row${zs.length ? ' has-zone' : ''}">
+          <span class="rlabel">Round ${i+1}</span>
+          ${zs.length ? `<div class="zone-pick">` + zs.map(z =>
+            `<button type="button" data-cz="${z}" data-bi="${bi}" data-ri="${i}" class="${b.zones[i]===z?'active':''}" aria-label="${ZONE_LABELS[z]} for round ${i+1}">${z}</button>`
+          ).join('') + `</div>` : ''}
+          <div class="stepper">
+            <button type="button" data-cact="dec" data-bi="${bi}" data-ri="${i}" aria-label="Decrease makes for round ${i+1}">−</button>
+            <span class="val">${val}</span>
+            <span class="of10">/ 10</span>
+            <button type="button" data-cact="inc" data-bi="${bi}" data-ri="${i}" aria-label="Increase makes for round ${i+1}">+</button>
+          </div>
+        </div>`).join('');
+      const makes = b.rounds.reduce((a,c)=>a+c,0);
+      const shots = b.rounds.length * SHOTS_PER_ROUND;
+      div.innerHTML = `
+        <div class="block-head">
+          <select data-btype="${bi}" aria-label="Shot type">
+            ${Object.keys(SHOT_TYPES).map(t => `<option value="${t}" ${t===b.type?'selected':''}>${SHOT_TYPES[t].label}</option>`).join('')}
+          </select>
+          <input type="number" min="1" max="30" value="${b.rounds.length}" data-bcount="${bi}" inputmode="numeric" aria-label="Number of rounds">
+          ${blocks.length > 1 ? `<button class="block-remove" data-bremove="${bi}" aria-label="Remove this shot type">×</button>` : ''}
+        </div>
+        <div class="round-list" style="margin:10px 0 0;">${rows}</div>
+        <div class="block-total">${makes}/${shots} · ${shots?Math.round(makes/shots*100):0}%</div>`;
+      comboBlocksEl.appendChild(div);
+    });
+    updateComboLiveTotal();
+  }
+
+  comboBlocksEl.addEventListener('click', (e) => {
+    const zoneBtn = e.target.closest('button[data-cz]');
+    if(zoneBtn){
+      blocks[+zoneBtn.dataset.bi].zones[+zoneBtn.dataset.ri] = zoneBtn.dataset.cz;
+      renderBlocks();
+      return;
+    }
+    const stepBtn = e.target.closest('button[data-cact]');
+    if(stepBtn){
+      const b = blocks[+stepBtn.dataset.bi];
+      const ri = +stepBtn.dataset.ri;
+      if(stepBtn.dataset.cact === 'inc' && b.rounds[ri] < SHOTS_PER_ROUND) b.rounds[ri]++;
+      if(stepBtn.dataset.cact === 'dec' && b.rounds[ri] > 0) b.rounds[ri]--;
+      renderBlocks();
+      return;
+    }
+    const removeBtn = e.target.closest('button[data-bremove]');
+    if(removeBtn){
+      blocks.splice(+removeBtn.dataset.bremove, 1);
+      renderBlocks();
+    }
+  });
+
+  comboBlocksEl.addEventListener('change', (e) => {
+    const typeSel = e.target.closest('select[data-btype]');
+    if(typeSel){
+      const bi = +typeSel.dataset.btype;
+      const b = blocks[bi];
+      b.type = typeSel.value;
+      // zones differ per type, so reset them to the new type's default
+      b.zones = b.rounds.map(() => defaultZone(b.type));
+      renderBlocks();
+      return;
+    }
+    const countInput = e.target.closest('input[data-bcount]');
+    if(countInput){
+      const bi = +countInput.dataset.bcount;
+      const b = blocks[bi];
+      let n = parseInt(countInput.value, 10);
+      if(!n || n < 1) n = 1;
+      if(n > 30) n = 30;
+      while(b.rounds.length < n){ b.rounds.push(0); b.zones.push(defaultZone(b.type)); }
+      b.rounds.length = n; b.zones.length = n;
+      renderBlocks();
+    }
+  });
+
+  function updateComboLiveTotal(){
+    let makes = 0, shots = 0;
+    blocks.forEach(b => {
+      makes += b.rounds.reduce((a,c)=>a+c,0);
+      shots += b.rounds.length * SHOTS_PER_ROUND;
+    });
+    const pct = shots ? Math.round(makes/shots*100) : 0;
+    comboLiveTotal.textContent = `${makes}/${shots} · ${pct}%`;
+    comboLiveTotal.style.color = statColor(pct);
+  }
+
+  const TRACKER_BY_KEY = () => ({
+    foul: foulTracker, three: threeTracker, layup: layupTracker, mid: midTracker
+  });
+
+  comboSaveBtn.addEventListener('click', () => {
+    if(blocks.length === 0) return;
+    const date = comboDateInput.value || todayISO();
+    const note = comboNotesInput.value.trim();
+    const map = TRACKER_BY_KEY();
+    const stamp = new Date().toISOString();
+    blocks.forEach((b, i) => {
+      const sess = {
+        id: Date.now() + i,
+        date,
+        rounds: b.rounds.slice(),
+        loggedAt: stamp
+      };
+      if(SHOT_TYPES[b.type].zones.length) sess.zones = b.zones.slice();
+      if(note) sess.notes = note;
+      map[b.type].addSession(sess);
+      bumpUnsavedCount();
+    });
+    const count = blocks.length;
+    blocks = [];
+    comboForm.classList.add('hidden');
+    comboPrompt.classList.remove('hidden');
+    renderComboPage();
+    showSavedToast(`Saved ${count} shot type${count===1?'':'s'} ✓`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  function renderComboChart(dates, series){
+    const canvas = document.getElementById('comboChart');
+    const wrap = document.getElementById('comboChartWrap');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = wrap.clientWidth || 300;
+    const cssH = 200;
+    canvas.width = cssW * dpr; canvas.height = cssH * dpr;
+    canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,cssW,cssH);
+
+    if(dates.length === 0) return;
+
+    const padL = 34, padR = 10, padT = 14, padB = 26;
+    const plotW = cssW - padL - padR;
+    const plotH = cssH - padT - padB;
+
+    ctx.strokeStyle = 'rgba(142,145,150,0.20)';
+    ctx.fillStyle = '#8E9196';
+    ctx.font = '10px monospace';
+    ctx.lineWidth = 1;
+    [0,25,50,75,100].forEach(v => {
+      const y = padT + plotH - (v/100)*plotH;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(cssW - padR, y); ctx.stroke();
+      ctx.fillText(v + '%', 2, y+3);
+    });
+
+    const n = dates.length;
+    const stepX = n > 1 ? plotW/(n-1) : 0;
+    function xAt(i){ return padL + (n>1 ? i*stepX : plotW/2); }
+    function yAt(v){ return padT + plotH - (v/100)*plotH; }
+    const xs = dates.map((d,i) => xAt(i));
+
+    function drawSeries(values, color, dotColor){
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = color;
+      for(let i=0;i<n-1;i++){
+        if(values[i]==null || values[i+1]==null) continue;
+        ctx.beginPath();
+        ctx.moveTo(xs[i], yAt(values[i]));
+        ctx.lineTo(xs[i+1], yAt(values[i+1]));
+        ctx.stroke();
+      }
+      values.forEach((v,i) => {
+        if(v==null) return;
+        ctx.beginPath();
+        ctx.arc(xs[i], yAt(v), 2.8, 0, Math.PI*2);
+        ctx.fillStyle = dotColor;
+        ctx.fill();
+      });
+    }
+
+    TRACKER_DEFS.forEach(d => { if(series[d.key]) drawSeries(series[d.key], d.line, d.dot); });
+    // Combo line is white in dark mode; flip to near-black in light mode so it stays visible.
+    const lightOn = document.documentElement.classList.contains('light');
+    if(series.combo) drawSeries(series.combo, lightOn ? '#14171A' : '#FFFFFF', lightOn ? '#14171A' : '#FFFFFF');
+
+    ctx.fillStyle = '#8E9196';
+    ctx.font = '10px monospace';
+    const labelIdxs = n === 1 ? [0] : n === 2 ? [0,1] : [0, Math.floor((n-1)/2), n-1];
+    const seen = new Set();
+    labelIdxs.forEach(i => {
+      if(seen.has(i)) return; seen.add(i);
+      const label = fmtDate(dates[i]).replace(/, \d{4}/,'');
+      const x = xAt(i);
+      ctx.textAlign = i===0 ? 'left' : (i===n-1 ? 'right' : 'center');
+      ctx.fillText(label, x, cssH - 8);
+    });
+    ctx.textAlign = 'left';
+  }
+
+  window.addEventListener('resize', debounce(renderComboPage, 150));
+  window.addEventListener('orientationchange', () => setTimeout(renderComboPage, 200));
+
+  // ---------- Settings modal ----------
+  const settingsBtn = document.getElementById('settingsBtn');
+  const settingsBackdrop = document.getElementById('settingsBackdrop');
+  const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+  const lightModeToggle = document.getElementById('lightModeToggle');
+
+  settingsBtn.addEventListener('click', () => settingsBackdrop.classList.remove('hidden'));
+  closeSettingsBtn.addEventListener('click', () => settingsBackdrop.classList.add('hidden'));
+  settingsBackdrop.addEventListener('click', (e) => {
+    if(e.target === settingsBackdrop) settingsBackdrop.classList.add('hidden');
+  });
+
+  // ---------- Light / dark mode ----------
+  const THEME_KEY = 'hoops_theme_mode';
+  function applyTheme(mode){
+    document.documentElement.classList.toggle('light', mode === 'light');
+    lightModeToggle.checked = mode === 'light';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute('content', mode === 'light' ? '#FFFFFF' : '#111113');
+  }
+  let savedTheme = 'dark';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch(e){}
+  applyTheme(savedTheme);
+
+  lightModeToggle.addEventListener('change', () => {
+    const mode = lightModeToggle.checked ? 'light' : 'dark';
+    applyTheme(mode);
+    try { localStorage.setItem(THEME_KEY, mode); } catch(e){}
+    // Chart colors are theme-dependent, so redraw them.
+    renderComboPage();
+    foulTracker.refresh();
+    threeTracker.refresh();
+    layupTracker.refresh();
+    midTracker.refresh();
+  });
+
+  // ---------- Backup & Restore ----------
+  const copyBackupBtn = document.getElementById('copyBackupBtn');
+  const restoreBackupBtn = document.getElementById('restoreBackupBtn');
+  const backupText = document.getElementById('backupText');
+
+  const shareBackupBtn = document.getElementById('shareBackupBtn');
+  shareBackupBtn.addEventListener('click', shareBackup);
+
+  const backupBanner = document.getElementById('backupBanner');
+  document.getElementById('bannerBackupBtn').addEventListener('click', shareBackup);
+  document.getElementById('bannerDismissBtn').addEventListener('click', () => {
+    backupBanner.classList.add('hidden');
+  });
+
+  copyBackupBtn.addEventListener('click', () => {
+    const json = buildBackupPayload();
+    if(json === null){
+      showSavedToast('Storage is restricted in this view');
+      return;
+    }
+    backupText.value = json;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(json).then(() => {
+        clearUnsavedCount();
+        showSavedToast('Backup copied ✓');
+      }).catch(() => {
+        backupText.select();
+        showSavedToast('Backup ready below — copy manually');
+      });
+    } else {
+      backupText.select();
+      showSavedToast('Backup ready below — copy manually');
+    }
+  });
+
+  restoreBackupBtn.addEventListener('click', () => {
+    const raw = backupText.value.trim();
+    if(!raw){ showSavedToast('Paste your backup text first'); return; }
+    let payload;
+    try { payload = JSON.parse(raw); }
+    catch(e){ showSavedToast('That text isn\'t valid backup data'); return; }
+    const known = Object.keys(BACKUP_KEYS);
+    if(!known.some(k => Array.isArray(payload[k]))){
+      showSavedToast('That text isn\'t valid backup data');
+      return;
+    }
+    if(!confirm('This replaces all current Foul Shots and 3-Pointer sessions on this device with the backup. Continue?')) return;
+    try {
+      Object.keys(BACKUP_KEYS).forEach(k => {
+        if(Array.isArray(payload[k])) localStorage.setItem(BACKUP_KEYS[k], JSON.stringify(payload[k]));
+      });
+    } catch(e){
+      showSavedToast('Storage is restricted in this view');
+      return;
+    }
+    foulTracker.reloadFromStorage();
+    threeTracker.reloadFromStorage();
+    layupTracker.reloadFromStorage();
+    midTracker.reloadFromStorage();
+    renderComboPage();
+    clearUnsavedCount();
+    showSavedToast('Sessions restored ✓');
+  });
+
+  // Everything above is now fully declared — safe to do the first real render.
+  foulTracker.refresh();
+  threeTracker.refresh();
+  layupTracker.refresh();
+  midTracker.refresh();
+  renderComboPage();
+  updateBackupBanner();
+})();
+</script>
+
+</body>
+</html>
