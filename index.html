@@ -4,371 +4,504 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="HOOPS">
-<meta name="theme-color" content="#111113">
+<meta name="theme-color" content="#FCFCFD">
 <title>HOOPS</title>
 <style>
+  /* ============================================================
+     hoops · stylesheet
+     Light is the default; .dark on <html> switches themes.
+     Angular throughout: no rounded corners except circular controls.
+     ============================================================ */
   :root{
-    --bg: #111113;
-    --surface: #1C1C1F;
-    --surface-2: #242428;
-    --wood: var(--accent-green);
-    --orange: #3ECF72;
-    --low: #E8642C;
-    --title-orange: #FF7A33;
-    --header-grad-start: #1C1C1F;
-    --accent-white: #FFFFFF;
-    --on-accent: #0B1F12;
-    --accent-yellow: #FFC53D;
-    --accent-green: #3ECF72;
-    --accent-blue: #57A6FF;
-    --accent-pink: #FF6FB5;
-    --chalk: #F5F5F7;
-    --line: #8E9196;
-    --line-dim: #38383C;
-    --miss: #B85C5C;
+    color-scheme: light;
+    --bg:#FCFCFD;
+    --surface:#FFFFFF;
+    --surface-2:#F4F6F8;
+    --chalk:#14171A;
+    --line:#5C6570;
+    --line-dim:rgba(14,17,22,.12);
+    --rule:rgba(14,17,22,.08);
+    --miss:#C0392B;
+    --low:#D91F11;
+    --title-orange:#FF7A33;
+    --cta:linear-gradient(100deg,#FF7A33,#F2542D);
+    --on-accent:#FFFFFF;
+    --accent-white:#14171A;
+    --accent-green:#1F9D57;
+    --accent-blue:#2470C4;
+    --accent-pink:#C62B72;
+    --accent-amber:#FB923C;
+    --accent-glow:255,122,51;
+    --wood:var(--accent-green);
+    --orange:var(--accent-green);
+    --veil-strong:rgba(252,252,253,.72);
+    --veil-soft:rgba(252,252,253,.50);
   }
-  .theme-blue{
-    --wood: var(--accent-blue);
-    --orange: var(--accent-blue);
+  html.dark{
+    color-scheme: dark;
+    --bg:#0B0D11;
+    --surface:#12151A;
+    --surface-2:#1A1E25;
+    --chalk:#F2F4F6;
+    --line:#9BA3AC;
+    --line-dim:rgba(255,255,255,.14);
+    --rule:rgba(255,255,255,.08);
+    --miss:#B85C5C;
+    --low:#FF3B3B;
+    --on-accent:#0B1F12;
+    --accent-white:#FFFFFF;
+    --accent-green:#3ECF72;
+    --accent-blue:#57A6FF;
+    --accent-pink:#FF6FB5;
+    --accent-amber:#FB923C;
+    --veil-strong:rgba(11,13,17,.72);
+    --veil-soft:rgba(11,13,17,.50);
   }
-  .theme-yellow{
-    --wood: var(--accent-yellow);
-    --orange: var(--accent-yellow);
+  .theme-white{ --wood:var(--accent-white); --orange:var(--accent-white); }
+  .theme-blue { --wood:var(--accent-blue);  --orange:var(--accent-blue); }
+  .theme-pink { --wood:var(--accent-pink);  --orange:var(--accent-pink); }
+  .theme-amber{ --wood:var(--accent-amber); --orange:var(--accent-amber); --on-accent:#14171A; }
+  html.dark .theme-white{ --on-accent:#10141A; }
+
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ background:#FCFCFD; }
+  html.dark{ background:#0B0D11; }
+  .page-bg{
+    position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:#FCFCFD;
   }
-  .theme-white{
-    --wood: var(--accent-white);
-    --orange: var(--accent-white);
+  html.dark .page-bg{ background:#0B0D11; }
+  html,body{
+    margin:0; padding:0; background:var(--bg); background-color:var(--bg); color:var(--chalk);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
   }
-  .theme-pink{
-    --wood: var(--accent-pink);
-    --orange: var(--accent-pink);
-  }
-  html.light{
-    --bg: #FFFFFF;
-    --surface: #FFFFFF;
-    --surface-2: #F4F6F8;
-    --chalk: #14171A;
-    --line: #5C6570;
-    --line-dim: #E2E6EA;
-    --miss: #C0392B;
-    --header-grad-start: #FFFFFF;
-    --accent-white: #14171A;
-    --on-accent: #10141A;
-  }
-  /* The All theme's accent is black in light mode, so its buttons need white text. */
-  html.light .theme-white{ --on-accent: #FFFFFF; }
-  html.light .main-tabs button[data-page="all"].active{ color: #FFFFFF; }
-  html.light .card{ box-shadow: 0 1px 3px rgba(16,24,40,0.06), 0 1px 2px rgba(16,24,40,0.04); }
-  html.light .pb-tile{ border-color: #E8ECF0; }
-  html.light .main-tabs{ background: #F4F6F8; }
-  html.light .tabs{ background: #F4F6F8; }
-  html.light header{ border-bottom-color: #E2E6EA; }
-  html.light .settings-cog{ background: #F4F6F8; }
-  html.light .session-item{ background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,24,40,0.05); }
-  html.light .chip{ background: #F4F6F8; }
-  header{ position: relative; }
-  .settings-cog{
-    position: absolute; top: 22px; right: 18px;
-    width: 38px; height: 38px; border-radius: 10px;
-    background: var(--surface-2); border: 1px solid var(--line-dim);
-    color: var(--chalk); cursor: pointer; padding: 0;
-    display:flex; align-items:center; justify-content:center;
-    touch-action: manipulation;
-  }
-  .settings-cog svg{ display:block; }
-  .settings-cog:active{ background: var(--line-dim); }
-  .modal-backdrop{
-    position: fixed; inset: 0; background: rgba(0,0,0,0.55);
-    z-index: 100; display:flex; align-items:flex-end; justify-content:center;
-  }
-  .modal-card{
-    background: var(--surface); border: 1px solid var(--line-dim);
-    border-radius: 18px 18px 0 0; padding: 20px; width: 100%; max-width: 560px;
-    max-height: 85vh; overflow-y: auto;
-    padding-bottom: calc(20px + env(safe-area-inset-bottom));
-  }
-  .modal-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom: 18px; }
-  .modal-header h2{ margin:0; font-size: 18px; font-weight: 800; color: var(--chalk); }
-  .icon-btn{
-    width: 32px; height: 32px; border-radius: 8px; background: var(--surface-2);
-    border: 1px solid var(--line-dim); color: var(--chalk); font-size: 16px;
-    cursor: pointer; display:flex; align-items:center; justify-content:center;
-  }
-  .settings-section{ margin-bottom: 22px; }
-  .settings-section:last-child{ margin-bottom: 0; }
-  .settings-section h3{
-    margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em;
-    color: var(--line); font-weight: 700;
-  }
-  .toggle-row{ display:flex; justify-content:space-between; align-items:center; }
-  .toggle-row span{ font-size: 15px; font-weight: 700; color: var(--chalk); }
-  .switch{ position: relative; display:inline-block; width: 50px; height: 30px; flex-shrink:0; }
-  .switch input{ opacity: 0; width: 0; height: 0; }
-  .switch .slider{
-    position:absolute; inset:0; background: var(--surface-2); border: 1px solid var(--line-dim);
-    border-radius: 999px; cursor:pointer; transition: background 0.2s ease;
-  }
-  .switch .slider::before{
-    content:""; position:absolute; height: 22px; width: 22px; left: 3px; top: 3px;
-    background: var(--chalk); border-radius: 50%; transition: transform 0.2s ease;
-  }
-  .switch input:checked + .slider{ background: var(--title-orange); border-color: var(--title-orange); }
-  .switch input:checked + .slider::before{ transform: translateX(20px); background: #0B1F12; }
-  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body{
-    margin:0; padding:0; background: var(--bg); background-color: var(--bg); color: var(--chalk);
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  main{ padding: 18px 16px 0; max-width: 560px; margin: 0 auto; background: var(--bg); }
   body{
-    padding: min(env(safe-area-inset-top), 24px) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    padding-bottom: 48px;
-    min-height: 100vh;
-    min-height: 100dvh;
+    position:relative;
+    padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    padding-bottom:48px; min-height:100vh; min-height:100dvh;
   }
+  .mono,.stat-value,.record-value,.session-pct,.live-total .big,.pb-tile .num,
+  .type-best-cell b,.stepper .val,.chip{ font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+
+  /* ---------- ambient glow, tinted per page ---------- */
+  .page-glow{
+    position:fixed; left:-25%; right:-25%; bottom:-140px; height:520px; top:auto; z-index:0;
+    pointer-events:none; filter:blur(36px);
+    background:
+      radial-gradient(46% 56% at 14% 84%, rgba(var(--accent-glow),.44), transparent 70%),
+      radial-gradient(38% 46% at 46% 96%, rgba(var(--accent-glow),.22), transparent 70%);
+    transition:background .35s ease;
+  }
+  html.dark .page-glow{
+    background:
+      radial-gradient(46% 56% at 14% 84%, rgba(var(--accent-glow),.54), transparent 70%),
+      radial-gradient(38% 46% at 46% 96%, rgba(var(--accent-glow),.28), transparent 70%);
+  }
+
+  /* ---------- header ---------- */
   header{
-    padding: 28px 20px 14px;
-    border-bottom: 1px solid var(--line-dim);
-    background: linear-gradient(180deg, var(--header-grad-start) 0%, var(--bg) 100%);
+    position:sticky; top:0; z-index:30;
+    background:transparent;
+    padding:calc(20px + env(safe-area-inset-top)) 16px 18px;
   }
-  header .eyebrow{
-    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
-    color: var(--line); font-weight: 700; margin-bottom: 6px;
+  /* translucent so the glow reads through, blurred so text stays legible */
+  header::before{
+    content:''; position:absolute; inset:0; z-index:-1;
+    background:var(--bg);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
   }
   header h1{
-    margin:0; font-size: 30px; font-weight: 800; letter-spacing: -0.01em;
-    color: var(--title-orange);
+    margin:0; font-size:30px; font-weight:800; letter-spacing:-.03em;
+    color:var(--chalk); position:relative; z-index:2; line-height:1;
   }
+  header h1 .dot{ color:var(--title-orange); }
+  .header-actions{
+    position:absolute; top:50%; right:16px; transform:translateY(-50%);
+    display:flex; gap:6px; z-index:3;
+  }
+  .settings-cog{
+    width:34px; height:34px; border-radius:0; flex-shrink:0; padding:0;
+    background:var(--surface); border:1px solid var(--line-dim); color:var(--line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    touch-action:manipulation;
+  }
+  .settings-cog svg{ display:block; width:16px; height:16px; }
+  .settings-cog:active{ background:var(--surface-2); }
+  .settings-cog.active-icon{ background:var(--title-orange); border-color:transparent; color:#fff; }
+  .settings-cog.add-btn{ background:var(--cta); border-color:transparent; color:#fff; }
+
+  /* ---------- nav ---------- */
   .nav-wrap{
-    position: sticky; top: 0; z-index: 20;
-    background: var(--bg);
-    padding: 12px 16px 10px;
+    position:sticky; top:var(--header-h,50px); z-index:20;
+    background:transparent; padding:0 14px;
   }
+  .nav-wrap::before{
+    content:''; position:absolute; inset:0; z-index:-1;
+    background:var(--bg);
+  }
+  .nav-wrap.hidden{ display:none !important; }
   .main-tabs{
-    display:flex; gap: 6px; max-width: 560px; margin: 0 auto; padding: 5px;
-    background: var(--surface-2); border: 1px solid var(--line-dim); border-radius: 12px;
-    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    display:flex; max-width:620px; margin:0 auto; padding:0; background:transparent;
+    border-top:1px solid var(--line-dim); border-bottom:1px solid var(--line-dim);
+    overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;
   }
-  .main-tabs::-webkit-scrollbar{ display: none; }
+  .main-tabs::-webkit-scrollbar{ display:none; }
   .main-tabs button{
-    flex: 1 1 0; min-width: 0; background: transparent; border: none; color: var(--line); font-weight: 800;
-    font-size: 13px; padding: 10px 4px; border-radius: 8px; cursor: pointer;
-    touch-action: manipulation; white-space: nowrap;
+    flex:1 1 0; min-width:0; background:transparent; border:none; border-radius:0;
+    color:var(--line); font-weight:800; font-size:10.5px; letter-spacing:.05em;
+    padding:10px 4px; cursor:pointer; touch-action:manipulation; white-space:nowrap;
   }
-  .main-tabs button[data-page="all"].active{ background: var(--accent-white); color: #10141A; }
-  .main-tabs button[data-page="foul"].active{ background: var(--accent-green); color: #0B1F12; }
-  .main-tabs button[data-page="three"].active{ background: var(--accent-blue); color: #0B1F12; }
-  .main-tabs button[data-page="layup"].active{ background: var(--accent-pink); color: #0B1F12; }
-  .main-tabs button[data-page="mid"].active{ background: var(--accent-yellow); color: #0B1F12; }
+  .main-tabs button.active{ color:var(--chalk); }
+  .main-tabs button[data-page="all"].active  { box-shadow:inset 0 -2px 0 var(--title-orange); }
+  .main-tabs button[data-page="foul"].active { box-shadow:inset 0 -2px 0 var(--accent-green); }
+  .main-tabs button[data-page="three"].active{ box-shadow:inset 0 -2px 0 var(--accent-blue); }
+  .main-tabs button[data-page="layup"].active{ box-shadow:inset 0 -2px 0 var(--accent-pink); }
+  .main-tabs button[data-page="mid"].active  { box-shadow:inset 0 -2px 0 var(--accent-amber); }
+
+  /* ---------- layout ---------- */
+  main{ padding:0 14px; max-width:620px; margin:0 auto; background:transparent; position:relative; z-index:1; }
   .page{ display:none; }
   .page.active{ display:block; }
-  .card{
-    background: var(--surface);
-    border: 1px solid var(--line-dim);
-    border-radius: 14px;
-    padding: 18px;
-    margin-bottom: 16px;
+  .card{ background:transparent; border:none; border-radius:0; padding:16px 0 0; margin:0; position:relative; }
+  .card:first-child{ padding-top:12px; }
+  .card + .card::before{
+    content:''; position:absolute; left:0; right:0; top:0; height:1px; background:var(--line-dim);
   }
   .card h2{
-    margin: 0 0 14px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em;
-    color: var(--line); font-weight: 700;
+    margin:0 0 9px; font-size:8.5px; text-transform:uppercase; letter-spacing:.2em;
+    color:var(--line); font-weight:800;
+    display:flex; align-items:baseline; justify-content:space-between; gap:10px;
   }
-  label{ display:block; font-size: 13px; color: var(--line); margin-bottom: 6px; font-weight: 600; }
-  input[type="date"], input[type="number"]{
-    width: 100%; background: var(--surface-2); border: 1px solid var(--line-dim);
-    color: var(--chalk); border-radius: 10px; padding: 12px 14px; font-size: 17px;
-    font-family: inherit; -webkit-appearance: none; appearance: none;
+  .card h2 .cap{ font-size:9px; letter-spacing:.02em; text-transform:none; color:var(--line); opacity:.75; font-weight:700; }
+
+  /* ---------- forms ---------- */
+  label{ display:block; font-size:9px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--line); margin-bottom:5px; font-weight:800; }
+  input[type="date"],input[type="number"],.notes-input,select.period-select{
+    width:100%; background:var(--surface); border:1px solid var(--line-dim); color:var(--chalk);
+    border-radius:0; padding:10px 12px; font-size:14px; font-family:inherit; font-weight:600;
+    -webkit-appearance:none; appearance:none;
   }
-  input[type="date"]:focus, input[type="number"]:focus{ outline: 2px solid var(--orange); border-color: var(--orange); }
-  .row{ display:flex; gap: 12px; }
-  .row > div{ flex: 1; }
-  .btn{
-    display:inline-flex; align-items:center; justify-content:center; gap:6px;
-    background: var(--orange); color: var(--on-accent); border: none; border-radius: 10px;
-    padding: 13px 18px; font-size: 15px; font-weight: 800; letter-spacing: 0.02em;
-    cursor: pointer; width: 100%; margin-top: 6px; transition: transform 0.08s ease, opacity 0.15s;
-  }
-  .btn:active{ transform: scale(0.97); }
-  .btn.secondary{ background: transparent; color: var(--chalk); border: 1px solid var(--line-dim); font-weight: 700; }
-  .btn.ghost{ background: transparent; color: var(--miss); border: 1px solid var(--line-dim); font-weight: 700; padding: 9px 12px; width: auto; margin-top:0;}
-  .btn:disabled{ opacity: 0.35; pointer-events: none; }
-  .round-list{ display:flex; flex-direction: column; gap: 10px; margin: 14px 0; }
-  .round-row{
-    display:flex; align-items:center; justify-content: space-between;
-    background: var(--surface-2); border: 1px solid var(--line-dim); border-radius: 12px;
-    padding: 10px 12px;
-  }
-  .round-row .rlabel{ font-size: 14px; font-weight: 700; color: var(--line); min-width: 78px; }
-  .stepper{ display:flex; align-items:center; gap: 8px; flex-wrap: wrap; justify-content:flex-end; }
-  .stepper button{
-    width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line-dim);
-    background: var(--surface); color: var(--chalk); font-size: 18px; font-weight: 800;
-    cursor:pointer; line-height: 1;
-  }
-  .stepper button:active{ background: var(--wood); }
-  .stepper .val{
-    width: 40px; text-align:center; font-size: 20px; font-weight: 800;
-    font-family: 'Courier New', monospace;
-  }
-  .stepper .of10{ font-size: 11px; color: var(--line); font-weight: 600; }
-  .live-total{
-    display:flex; justify-content: space-between; align-items:baseline;
-    padding-top: 10px; border-top: 1px dashed var(--line-dim); margin-top: 4px;
-  }
-  .live-total .big{ font-size: 26px; font-weight: 800; font-family: 'Courier New', monospace; }
-  .pb-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .tabs{ display:flex; gap: 6px; margin-bottom: 14px; background: var(--surface-2); border-radius: 10px; padding: 4px; border: 1px solid var(--line-dim); }
-  .tabs button{
-    flex:1; background: transparent; border: none; color: var(--line); font-weight: 700;
-    font-size: 13px; padding: 8px 6px; border-radius: 7px; cursor: pointer;
-    touch-action: manipulation;
-  }
-  .tabs button.active{ background: var(--orange); color: var(--on-accent); }
+  input:focus,.notes-input:focus,select.period-select:focus{ outline:none; border-color:var(--orange); }
+  .notes-input{ resize:vertical; font-weight:500; }
   select.period-select{
-    display: block; width: 100%; box-sizing: border-box;
-    background: var(--surface-2); border: 1px solid var(--line-dim);
-    color: var(--chalk); border-radius: 10px; padding: 11px 34px 11px 14px; font-size: 15px;
-    font-family: inherit; font-weight: 700; margin: 0 0 14px;
-    -webkit-appearance: none; appearance: none;
-    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%238E9196' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 13px center;
+    display:block; margin:0 0 12px; padding-right:32px; font-weight:800; font-size:12px;
+    background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%237C848E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 12px center;
   }
-  select.period-select:focus{ outline: 2px solid var(--orange); border-color: var(--orange); }
-  .pb-tile{
-    background: var(--surface-2); border: 1px solid var(--line-dim); border-radius: 12px;
-    padding: 12px 10px; text-align:center;
+  .row{ display:flex; gap:10px; } .row>div{ flex:1; }
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    background:var(--orange); color:var(--on-accent); border:none; border-radius:0;
+    padding:13px 16px; font-size:11px; font-weight:800; letter-spacing:.13em; text-transform:uppercase;
+    cursor:pointer; width:100%; margin-top:6px; transition:opacity .15s;
   }
-  .pb-tile .num{ font-size: 24px; font-weight: 800; font-family:'Courier New',monospace; color: var(--wood); display:block; }
-  .pb-tile .lbl{ font-size: 10.5px; color: var(--line); text-transform: uppercase; letter-spacing: 0.06em; margin-top:4px; display:block; }
-  .pb-tile .sub{ font-size: 10px; color: var(--line-dim); margin-top: 2px; display:block; }
-  canvas.chart-canvas{ width: 100%; height: 200px; display:block; }
-  .empty{ color: var(--line); font-size: 14px; text-align:center; padding: 20px 8px; }
-  .session-item{
-    background: var(--surface-2); border: 1px solid var(--line-dim); border-radius: 12px;
-    padding: 12px 14px; margin-bottom: 10px;
+  /* the primary bar button sits on its own, so give it height and equal spacing */
+  #ctaZone .btn{ padding:19px 16px; font-size:12.5px; letter-spacing:.15em; margin-top:0; }
+  .btn:active{ opacity:.85; }
+  .btn.secondary{ background:transparent; color:var(--chalk); border:1px solid var(--line-dim); }
+  .btn.ghost{ background:transparent; color:var(--miss); border:1px solid var(--line-dim); padding:9px 14px; width:auto; margin-top:0; }
+  .btn:disabled{ opacity:.35; pointer-events:none; }
+  #comboNewBtn,#comboNewBtn2,#comboSaveBtn,#shareBackupBtn{ background:var(--cta) !important; color:#fff !important; }
+  /* equal breathing room above and below the primary bar button */
+  #ctaZone{ margin:26px 0 30px; }
+
+  /* ---------- period segmented control ---------- */
+  .tabs{ display:flex; gap:3px; margin-bottom:11px; background:transparent; padding:0; border:none; }
+  .tabs button{
+    flex:1; background:var(--surface); border:1px solid var(--line-dim); color:var(--line);
+    font-weight:800; font-size:9.5px; letter-spacing:.06em; padding:7px 3px; border-radius:0;
+    cursor:pointer; touch-action:manipulation;
   }
-  .session-top{ display:flex; justify-content: space-between; align-items:center; cursor: pointer; touch-action: manipulation; }
-  .session-top-left{ min-width: 0; }
-  .session-top-right{ display:flex; align-items:center; gap: 10px; flex-shrink: 0; }
-  .chevron{
-    display:inline-block; color: var(--line); font-size: 12px; transition: transform 0.2s ease;
-    width: 16px; text-align:center;
+  .tabs button.active{ background:var(--orange); color:var(--on-accent); border-color:var(--orange); }
+
+  /* ---------- charts ---------- */
+  canvas.chart-canvas{ width:100%; display:block; }
+  /* height is set in JS so the 0–100% plot area stays square */
+  .series-toggles{ display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:0; }
+  .filter-row{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    margin-bottom:10px; flex-wrap:nowrap;
   }
-  .chevron.open{ transform: rotate(180deg); }
-  .session-date{ font-weight: 800; font-size: 15px; }
-  .session-pct{ font-weight: 800; font-size: 15px; font-family:'Courier New',monospace; }
-  .session-meta{ font-size: 12px; color: var(--line); margin-top: 2px; }
-  .round-chart-wrap{ margin-top: 10px; }
-  canvas.round-chart{ width: 100%; height: 46px; display: block; }
-  .round-chart-label{ font-size: 10px; color: var(--line-dim); margin-top: 2px; letter-spacing: 0.03em; }
-  .session-rounds{ display:flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .chip{
-    font-family:'Courier New',monospace; font-size: 12px; font-weight: 700;
-    background: var(--surface); border: 1px solid var(--line-dim); border-radius: 6px;
-    padding: 4px 0; color: var(--line);
-    width: 72px; text-align: center; flex: 0 0 auto;
+  .filter-row .series-toggles{ flex:1 1 auto; min-width:0; }
+  /* Shot pages: zone filters then goal, side by side on the left, with the
+     period dropdown on the right — everything on a single row. */
+  .filter-left{
+    display:flex; flex-direction:row; align-items:center; flex-wrap:nowrap;
+    gap:10px; min-width:0; flex:1 1 auto;
   }
-  .session-footer{ display:flex; justify-content:flex-end; margin-top: 10px; }
-  .install-note{
-    font-size: 12px; color: var(--line); text-align:center; padding: 20px 24px 0;
-    line-height: 1.5;
+  /* must not expand, or it pushes the goal onto a second line */
+  .filter-left .series-toggles{
+    margin:0; flex:0 1 auto; flex-wrap:nowrap; gap:9px; min-width:0;
   }
-  .chart-legend{ display:flex; gap:16px; font-size: 11px; color: var(--line); margin-bottom: 10px; flex-wrap: wrap; }
-  .legend-dot{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:middle; }
-  .backup-banner{
-    max-width: 560px; margin: 14px auto 0; padding: 12px 14px;
-    background: var(--surface-2); border: 1px solid var(--title-orange);
-    border-radius: 12px; display:flex; align-items:center; gap: 12px;
+  .filter-left .series-toggle{ font-size:9.5px; gap:4px; padding:0; white-space:nowrap; }
+  .filter-left .series-toggle .radial{ width:10px; height:10px; border-width:1.5px; }
+  .filter-left .goal-row{ margin:0; gap:5px; flex-wrap:nowrap; flex:0 0 auto; }
+  .filter-left .goal-row label{ font-size:8.5px; white-space:nowrap; }
+  .goal-hint{ display:block; margin-top:7px; }
+
+  /* Goal input and dropdown share a height, and the row reserves that height
+     even while the dropdown is hidden, so revealing it never shifts the chart. */
+  .filter-row{ min-height:30px; }
+  .filter-left .goal-row input,
+  .filter-row .period-select{ height:30px; box-sizing:border-box; line-height:1; }
+  .filter-left .goal-row input{ width:44px; padding:0 4px; font-size:11px; text-align:center; }
+  .filter-row .period-select{
+    flex:0 1 auto; min-width:0; max-width:34%;
+    padding:0 22px 0 8px; font-size:10.5px;
+    text-overflow:ellipsis;
+    background-position:right 7px center;
   }
-  .backup-banner p{ margin:0; font-size: 12.5px; color: var(--chalk); flex:1; line-height:1.4; }
-  .backup-banner button{
-    background: var(--title-orange); color: #0B1F12; border: none; border-radius: 8px;
-    padding: 9px 12px; font-size: 13px; font-weight: 800; cursor: pointer; flex-shrink:0;
-    touch-action: manipulation;
+  /* the period dropdown only appears for By Year / By Month, pinned right */
+  .filter-row .period-select{
+    width:auto; min-width:112px; max-width:52%; flex:0 0 auto;
+    margin:0; padding:7px 28px 7px 10px; font-size:11px;
+    background-position:right 9px center;
   }
-  .backup-banner .dismiss{
-    background: transparent; color: var(--line); border: 1px solid var(--line-dim);
-    padding: 9px 10px;
+  .series-toggle{
+    display:inline-flex; align-items:center; gap:6px; background:transparent; border:none;
+    padding:5px 0; color:var(--line); font-size:10px; font-weight:800; letter-spacing:.03em;
+    cursor:pointer; touch-action:manipulation;
   }
-  .zone-pick{ display:flex; gap:4px; margin-right: 8px; }
-  .zone-pick button{
-    width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--line-dim);
-    background: transparent; color: var(--line); font-size: 12px; font-weight: 800;
-    cursor: pointer; line-height: 1; padding: 0; touch-action: manipulation;
+  .series-toggle .radial{
+    width:11px; height:11px; border-radius:50%; flex-shrink:0; box-sizing:border-box;
+    border:1.5px solid var(--line-dim); position:relative;
   }
-  .zone-pick button.active{ background: var(--orange); color: var(--on-accent); border-color: var(--orange); }
-  .round-row.has-zone{ flex-wrap: wrap; gap: 8px; }
-  .round-row.has-zone .rlabel{ min-width: 62px; }
-  .zone-chip{
-    font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
-    color: var(--line); border: 1px solid var(--line-dim); border-radius: 5px;
-    padding: 2px 5px; margin-left: 5px;
+  .series-toggle.on{ color:var(--chalk); }
+  .series-toggle:not(.on){ color:var(--line); }
+  .series-toggle.on .radial{ border-color:var(--sc,var(--chalk)); background:var(--sc,var(--chalk)); }
+  .chart-legend{ display:flex; gap:14px; font-size:10px; color:var(--line); margin-bottom:9px; flex-wrap:wrap; }
+  .legend-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+
+  /* ---------- goal ---------- */
+  .goal-row{ display:flex; align-items:center; gap:9px; margin-top:10px; flex-wrap:wrap; }
+  .goal-row label{ margin:0; }
+  .goal-row input{ width:66px; padding:6px 8px; font-size:12px; text-align:center; }
+  .goal-hint{ font-size:9px; color:var(--line); }
+
+  /* ---------- statistics ---------- */
+  .pb-grid{ display:block; }
+  .stat-row,.pb-tile{
+    display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+    padding:9px 0; border-bottom:1px solid var(--rule); background:transparent; border-radius:0; text-align:left;
   }
-  .notes-input{
-    width: 100%; background: var(--surface-2); border: 1px solid var(--line-dim);
-    color: var(--chalk); border-radius: 10px; padding: 10px 12px; font-size: 15px;
-    font-family: inherit; resize: vertical; -webkit-appearance: none; appearance: none;
-  }
-  .notes-input:focus{ outline: 2px solid var(--orange); border-color: var(--orange); }
-  .goal-row{ display:flex; align-items:center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-  .goal-row label{ font-size: 13px; color: var(--line); font-weight: 700; }
-  .goal-row input{ width: 82px; padding: 8px 10px; font-size: 15px; }
-  .goal-hint{ font-size: 11.5px; color: var(--line-dim); }
+  .stat-row:last-child,.pb-tile:last-child{ border-bottom:none; }
+  .stat-left{ min-width:0; }
+  .stat-label{ font-size:12px; font-weight:600; color:var(--chalk); display:block; }
+  .stat-sub{ font-size:9px; color:var(--line); margin-top:2px; display:block; }
+  .stat-value{ font-size:15px; font-weight:800; flex-shrink:0; text-align:right; line-height:1.1; }
+  .stat-value .unit{ font-size:10px; opacity:.7; }
+  .pb-tile .num{ font-size:15px; font-weight:800; color:var(--wood); order:2; flex-shrink:0; }
+  .pb-tile .lbl{ font-size:12px; color:var(--chalk); font-weight:600; text-transform:none; letter-spacing:0; order:1; }
+  .pb-tile .sub{ font-size:9px; color:var(--line); order:3; width:100%; margin-top:2px; }
+  .trend{ font-size:9px; font-weight:800; margin-top:3px; display:block; }
+  .trend.up{ color:var(--accent-green); } .trend.down{ color:var(--low); } .trend.flat{ color:var(--line); }
   .zone-callout{
-    margin-top: 12px; padding: 10px 12px; border-radius: 10px;
-    background: var(--surface-2); border: 1px solid var(--line-dim);
-    font-size: 12.5px; color: var(--chalk); line-height: 1.5;
+    margin-top:10px; padding:9px 11px; border:1px solid var(--line-dim);
+    background:var(--surface); font-size:10px; color:var(--chalk); line-height:1.5;
   }
-  .session-notes{
-    margin-top: 10px; padding: 8px 10px; border-left: 2px solid var(--wood);
-    font-size: 12.5px; color: var(--line); line-height: 1.5; font-style: italic;
+
+  /* ---------- records ---------- */
+  .record{ display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--rule); }
+  .record:last-child{ border-bottom:none; }
+  .record-main{ flex:1; min-width:0; }
+  .record-label{ font-size:8px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; color:var(--line); }
+  .record-sub{ font-size:10px; margin-top:4px; font-weight:600; }
+  .record-value{ font-size:20px; font-weight:800; line-height:1; flex-shrink:0; text-align:right; min-width:70px; letter-spacing:-.03em; }
+  .record-value .unit{ font-size:11px; opacity:.7; }
+
+  /* ---------- milestones ---------- */
+  .milestone{ display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--rule); }
+  .milestone:last-child{ border-bottom:none; }
+  .milestone-icon{
+    width:26px; height:26px; border-radius:0; flex-shrink:0; background:var(--surface);
+    border:1px solid var(--line-dim); color:var(--line);
+    display:flex; align-items:center; justify-content:center;
   }
-  .trend{ font-size: 11px; font-weight: 800; margin-top: 3px; display:block; }
-  .trend.up{ color: var(--accent-green); }
-  .trend.down{ color: var(--low); }
-  .trend.flat{ color: var(--line); }
-  .entry-hint{ font-size: 11.5px; color: var(--line); margin: 10px 0 0; line-height: 1.5; text-align:center; }
-  .block{
-    border: 1px solid var(--line-dim); border-radius: 12px; padding: 14px;
-    margin-top: 14px; background: var(--surface-2);
+  .milestone.hit .milestone-icon{ background:var(--title-orange); border-color:var(--title-orange); color:#fff; }
+  .milestone-body{ flex:1; min-width:0; }
+  .milestone-title{ font-size:11px; font-weight:800; color:var(--chalk); }
+  .milestone.miss .milestone-title{ color:var(--chalk); }
+  .milestone-sub{ font-size:9px; color:var(--line); margin-top:2px; }
+  .milestone-bar{ height:2px; background:var(--line-dim); margin-top:5px; overflow:hidden; }
+  .milestone-bar span{ display:block; height:100%; background:var(--title-orange); }
+
+  /* ---------- per-type bests ---------- */
+  .type-best{ padding:11px 0; border-bottom:1px solid var(--rule); }
+  .type-best:last-child{ border-bottom:none; }
+  .type-best-head{ display:flex; align-items:center; gap:7px; margin-bottom:7px; }
+  .type-best-name{ font-size:11px; font-weight:800; letter-spacing:.04em; }
+  .type-best-row{ display:flex; gap:5px; }
+  .type-best-cell{ flex:1; text-align:center; background:var(--surface); border:1px solid var(--line-dim); border-radius:0; padding:7px 3px; }
+  .type-best-cell b{ display:block; font-size:13px; font-weight:800; }
+  .type-best-cell i{ display:block; font-size:7px; text-transform:uppercase; letter-spacing:.08em; font-style:normal; color:var(--line); margin-top:2px; }
+
+  /* ---------- performance notes ---------- */
+  .perf-note{ display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--rule); }
+  .perf-note:last-child{ border-bottom:none; }
+  .perf-icon{ flex-shrink:0; width:16px; display:flex; align-items:flex-start; justify-content:center; padding-top:1px; color:var(--line); }
+  .perf-icon svg{ width:14px; height:14px; }
+  .perf-body{ flex:1; min-width:0; }
+  .perf-title{ font-size:11px; font-weight:800; color:var(--chalk); }
+  .perf-text{ font-size:9.5px; color:var(--line); margin-top:3px; line-height:1.5; }
+  .note-empty{ font-size:10px; color:var(--line); padding:6px 0; line-height:1.5; }
+
+  /* ---------- session history ---------- */
+  .session-item{ background:transparent; border:none; border-bottom:1px solid var(--rule); border-radius:0; padding:11px 0; margin:0; }
+  .session-item:last-child{ border-bottom:none; }
+  .session-top{ display:flex; justify-content:space-between; align-items:center; cursor:pointer; touch-action:manipulation; }
+  .session-top-left{ min-width:0; }
+  .session-top-right{ display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .session-date{ font-weight:800; font-size:12px; }
+  .session-meta{ font-size:9px; color:var(--line); margin-top:2px; }
+  .session-pct{ font-weight:800; font-size:13px; }
+  .chevron{ display:inline-flex; align-items:center; justify-content:center; color:var(--line); width:14px; transition:transform .2s ease; }
+  .chevron.open{ transform:rotate(180deg); }
+  .round-chart-wrap{ margin-top:8px; }
+  canvas.round-chart{ width:100%; display:block; }
+  .round-chart-label{ font-size:8px; color:var(--line); margin-top:3px; letter-spacing:.04em; }
+  .session-rounds{ margin-top:10px; }
+  /* the revealed round detail eases open instead of snapping */
+  .session-rounds:not(.hidden){ animation:revealRounds .26s cubic-bezier(.4,0,.2,1); }
+  @keyframes revealRounds{
+    from{ opacity:0; transform:translateY(-6px); }
+    to  { opacity:1; transform:translateY(0); }
   }
-  .block-head{ display:flex; align-items:center; gap: 8px; margin-bottom: 10px; }
+  .chevron{ transition:transform .26s cubic-bezier(.4,0,.2,1); }
+  .session-rounds.hidden{ display:none !important; }
+  .chip-wrap{ display:flex; flex-wrap:wrap; gap:4px; }
+  .type-totals{ padding-bottom:11px; border-bottom:1px solid var(--rule); margin-bottom:2px; }
+  .round-block{ margin-top:10px; }
+  .round-block:first-child{ margin-top:0; }
+  .round-block-head{
+    font-size:8.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+    margin-bottom:5px;
+  }
+  .chip{
+    font-family:inherit; font-size:9px; font-weight:800; background:var(--surface);
+    border:1px solid var(--line-dim); border-radius:0; padding:3px 6px; color:var(--line);
+    width:auto; text-align:center; flex:0 0 auto;
+  }
+  .session-notes{ margin-top:10px; padding:7px 9px; border-left:2px solid var(--wood); font-size:10px; color:var(--line); line-height:1.5; font-style:italic; }
+  .session-footer{ display:flex; justify-content:flex-end; margin-top:9px; }
+
+  /* ---------- entry: rounds and blocks ---------- */
+  .round-list{ display:flex; flex-direction:column; gap:5px; margin:11px 0; }
+  .round-row{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    background:var(--surface); border:1px solid var(--line-dim); border-radius:0; padding:7px 9px;
+  }
+  .round-row.has-zone{ flex-wrap:wrap; }
+  .round-row .rlabel{ font-size:9px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--line); min-width:56px; }
+  .stepper{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .stepper button{
+    width:28px; height:28px; border-radius:0; border:1px solid var(--line-dim);
+    background:transparent; color:var(--chalk); font-size:15px; font-weight:800; cursor:pointer; line-height:1;
+  }
+  .stepper button:active{ background:var(--surface-2); }
+  .stepper .val{ width:30px; text-align:center; font-size:15px; font-weight:800; }
+  .stepper .of10{ font-size:9px; color:var(--line); font-weight:700; }
+  .zone-pick{ display:flex; gap:3px; }
+  .zone-pick button{
+    width:26px; height:26px; border-radius:0; border:1px solid var(--line-dim);
+    background:transparent; color:var(--line); font-size:10px; font-weight:800; cursor:pointer;
+    line-height:1; padding:0; touch-action:manipulation;
+  }
+  .zone-pick button.active{ background:var(--orange); color:var(--on-accent); border-color:var(--orange); }
+  .zone-chip{ font-size:8px; font-weight:800; letter-spacing:.06em; color:var(--line); border:1px solid var(--line-dim); padding:2px 4px; margin-left:4px; }
+  .live-total{ display:flex; justify-content:space-between; align-items:baseline; padding-top:9px; border-top:1px dashed var(--line-dim); margin-top:10px; }
+  .live-total .big{ font-size:18px; font-weight:800; }
+  .block{ border:1px solid var(--line-dim); border-radius:0; padding:11px; margin-top:11px; background:var(--surface); }
+  .block-head{ display:flex; align-items:center; gap:6px; margin-bottom:8px; }
   .block-head select{
-    flex:1; background: var(--surface); border: 1px solid var(--line-dim); color: var(--chalk);
-    border-radius: 9px; padding: 9px 10px; font-size: 14px; font-weight:700;
-    font-family: inherit; -webkit-appearance: none; appearance: none;
+    flex:1; background:var(--bg); border:1px solid var(--line-dim); color:var(--chalk); border-radius:0;
+    padding:7px 8px; font-size:11px; font-weight:800; font-family:inherit; -webkit-appearance:none; appearance:none;
   }
-  .block-head input[type="number"]{
-    width: 74px; padding: 9px 8px; font-size: 14px; background: var(--surface);
-  }
+  .block-head input[type="number"]{ width:56px; padding:7px 6px; font-size:11px; text-align:center; background:var(--bg); }
   .block-remove{
-    width: 34px; height: 34px; flex-shrink:0; border-radius: 8px;
-    border: 1px solid var(--line-dim); background: transparent; color: var(--low);
-    font-size: 16px; font-weight: 800; cursor: pointer; line-height: 1;
+    width:28px; height:28px; flex-shrink:0; border-radius:0; border:1px solid var(--line-dim);
+    background:transparent; color:var(--low); font-size:14px; font-weight:800; cursor:pointer; line-height:1;
   }
-  .block .round-row{ background: var(--surface); }
-  .block-total{ font-size: 11.5px; color: var(--line); margin-top: 8px; font-weight: 700; }
+  .block .round-row{ background:var(--bg); }
+  .block-total{ font-size:9px; color:var(--line); margin-top:7px; font-weight:800; letter-spacing:.06em; }
+  .entry-hint{ font-size:9.5px; color:var(--line); margin:9px 0 0; line-height:1.5; text-align:center; }
+
+  /* ---------- backup banner ---------- */
+  .backup-banner{
+    max-width:620px; margin:12px auto 0; padding:10px 12px; background:var(--surface);
+    border:1px solid var(--title-orange); display:flex; align-items:center; gap:10px;
+  }
+  .backup-banner p{ margin:0; font-size:10px; color:var(--chalk); flex:1; line-height:1.45; }
+  .backup-banner button{
+    background:var(--title-orange); color:#fff; border:none; border-radius:0; padding:8px 11px;
+    font-size:10px; font-weight:800; cursor:pointer; flex-shrink:0; touch-action:manipulation;
+  }
+  .backup-banner .dismiss{ background:transparent; color:var(--line); border:1px solid var(--line-dim); padding:8px 9px; }
+
+  /* ---------- modal ---------- */
+  .modal-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:100; display:flex; align-items:flex-end; justify-content:center; }
+  .modal-card{
+    background:var(--bg); border-top:2px solid var(--chalk); border-radius:0; padding:18px 16px;
+    width:100%; max-width:620px; max-height:85vh; overflow-y:auto;
+    padding-bottom:calc(18px + env(safe-area-inset-bottom));
+  }
+  .modal-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .modal-header h2{ margin:0; font-size:15px; font-weight:800; color:var(--chalk); }
+  .icon-btn{
+    width:28px; height:28px; border-radius:0; background:var(--surface); border:1px solid var(--line-dim);
+    color:var(--chalk); cursor:pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .settings-section{ margin-bottom:20px; }
+  .settings-section:last-child{ margin-bottom:0; }
+  .settings-section h3{ margin:0 0 9px; font-size:8.5px; text-transform:uppercase; letter-spacing:.2em; color:var(--line); font-weight:800; }
+  .toggle-row{ display:flex; justify-content:space-between; align-items:center; }
+  .toggle-row span{ font-size:13px; font-weight:700; color:var(--chalk); }
+  .switch{ position:relative; display:inline-block; width:46px; height:26px; flex-shrink:0; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .switch .slider{ position:absolute; inset:0; background:var(--surface-2); border:1px solid var(--line-dim); border-radius:999px; cursor:pointer; transition:background .2s ease; }
+  .switch .slider::before{ content:""; position:absolute; height:18px; width:18px; left:3px; top:3px; background:var(--chalk); border-radius:50%; transition:transform .2s ease; }
+  .switch input:checked + .slider{ background:var(--title-orange); border-color:var(--title-orange); }
+  .switch input:checked + .slider::before{ transform:translateX(20px); background:#fff; }
+
+  /* ---------- misc ---------- */
+  .empty{ color:var(--line); font-size:10.5px; text-align:center; padding:18px 8px; line-height:1.6; }
+  .install-note{ font-size:9.5px; color:var(--line); text-align:center; padding:20px 20px 0; line-height:1.5; }
   .hidden{ display:none !important; }
 </style>
 </head>
 <body>
 
+<div class="page-bg"></div>
+<div class="page-glow" id="pageGlow"></div>
 <header>
-  <button class="settings-cog" id="settingsBtn" aria-label="Settings">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="3.2"></circle>
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-    </svg>
-  </button>
+  <div class="header-actions">
+    <button class="settings-cog add-btn" id="headerAddBtn" aria-label="New session">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+    </button>
+    <button class="settings-cog" id="trophyBtn" aria-label="Achievements">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"></path>
+        <path d="M17 5h2.5a2 2 0 0 1 0 4H17M7 5H4.5a2 2 0 0 0 0 4H7"></path>
+      </svg>
+    </button>
+    <button class="settings-cog" id="settingsBtn" aria-label="Settings">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.2"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+  </div>
   <h1>hoops<span class="dot">.</span></h1>
-  <div class="eyebrow" style="margin-bottom:0;margin-top:6px;">Personal Practice Log</div>
 </header>
 
-<div class="nav-wrap">
+<div class="nav-wrap" id="navWrap">
   <nav class="main-tabs" id="mainTabs">
     <button type="button" data-page="all" class="active">All</button>
     <button type="button" data-page="foul">Foul</button>
@@ -381,22 +514,22 @@
 <div class="backup-banner hidden" id="backupBanner">
   <p id="backupBannerText">You've logged sessions since your last backup.</p>
   <button id="bannerBackupBtn">Back up</button>
-  <button class="dismiss" id="bannerDismissBtn" aria-label="Dismiss reminder">✕</button>
+  <button class="dismiss" id="bannerDismissBtn" aria-label="Dismiss reminder"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 
 <div class="modal-backdrop hidden" id="settingsBackdrop">
   <div class="modal-card">
     <div class="modal-header">
       <h2>Settings</h2>
-      <button class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">✕</button>
+      <button class="icon-btn" id="closeSettingsBtn" aria-label="Close settings"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
 
     <div class="settings-section">
       <h3>Appearance</h3>
       <div class="toggle-row">
-        <span>Light Mode</span>
+        <span>Dark Mode</span>
         <label class="switch">
-          <input type="checkbox" id="lightModeToggle">
+          <input type="checkbox" id="darkModeToggle">
           <span class="slider"></span>
         </label>
       </div>
@@ -417,11 +550,9 @@
 
   <!-- ================= ALL / COMBO PAGE ================= -->
   <div class="page active theme-white" data-page-panel="all">
-    <section class="card" id="comboSetupCard">
-      <div id="comboPrompt">
-        <h2>Log Practice</h2>
+    <section class="card hidden" id="comboSetupCard">
+      <div id="comboPrompt" class="hidden">
         <button class="btn" id="comboNewBtn">+ New Session</button>
-        <p class="entry-hint">Log any mix of shot types from one visit — they'll all share the same date.</p>
       </div>
       <div class="hidden" id="comboForm">
         <h2>New Session</h2>
@@ -441,33 +572,70 @@
     </section>
 
     <section class="card">
-      <h2>All-Time Bests</h2>
-      <div class="pb-grid" id="comboBestsGrid"></div>
-    </section>
-
-    <section class="card">
-      <h2>Overview</h2>
+      <h2>Progress<span class="cap" id="progCap"></span></h2>
       <div class="tabs" id="comboPeriodTabs">
         <button type="button" data-period="all" class="active">All Time</button>
         <button type="button" data-period="year">By Year</button>
         <button type="button" data-period="month">By Month</button>
       </div>
-      <select id="comboPeriodSelect" class="period-select hidden"></select>
-      <div class="pb-grid" id="comboStatsGrid"></div>
-      <div class="empty hidden" id="comboEmpty">Log a session in Foul Shots or 3-Pointers to see your overview.</div>
+      <div class="filter-row">
+        <div class="series-toggles" id="seriesToggles">
+          <button type="button" class="series-toggle on" data-series="foul" style="--sc:var(--accent-green)">
+            <span class="radial"></span>Foul
+          </button>
+          <button type="button" class="series-toggle on" data-series="three" style="--sc:var(--accent-blue)">
+            <span class="radial"></span>3-pt
+          </button>
+          <button type="button" class="series-toggle on" data-series="layup" style="--sc:var(--accent-pink)">
+            <span class="radial"></span>Layup
+          </button>
+          <button type="button" class="series-toggle on" data-series="mid" style="--sc:var(--accent-amber)">
+            <span class="radial"></span>Mid
+          </button>
+        </div>
+        <select id="comboPeriodSelect" class="period-select hidden"></select>
+      </div>
+      <div id="comboChartWrap"><canvas id="comboChart" class="chart-canvas big-chart"></canvas></div>
+      <div class="empty hidden" id="comboChartEmpty">No sessions logged yet.</div>
+      <div id="ctaZone">
+        <button class="btn" id="comboNewBtn2">+ New Session</button>
+      </div>
     </section>
 
     <section class="card">
-      <h2>Progress · All Sessions</h2>
-      <div class="chart-legend">
-        <span><span class="legend-dot" style="background:var(--accent-white)"></span>Combo</span>
-        <span><span class="legend-dot" style="background:var(--accent-green)"></span>Foul Shots</span>
-        <span><span class="legend-dot" style="background:var(--accent-blue)"></span>3-Pointers</span>
-        <span><span class="legend-dot" style="background:var(--accent-pink)"></span>Layups</span>
-        <span><span class="legend-dot" style="background:var(--accent-yellow)"></span>Mid-Range</span>
-      </div>
-      <div id="comboChartWrap"><canvas id="comboChart" class="chart-canvas"></canvas></div>
-      <div class="empty hidden" id="comboChartEmpty">No sessions logged yet.</div>
+      <h2>Overview</h2>
+      <div class="pb-grid" id="comboStatsGrid"></div>
+      <div class="empty hidden" id="comboEmpty">Log a session to see your overview.</div>
+    </section>
+
+    <section class="card">
+      <h2>Performance Notes</h2>
+      <div id="perfNotes"></div>
+    </section>
+
+    <section class="card">
+      <h2>Session History<span class="cap" id="histCap"></span></h2>
+      <div id="comboHistoryList"></div>
+      <div class="empty hidden" id="comboHistoryEmpty">No sessions yet. Your first one will show up here.</div>
+    </section>
+  </div>
+
+  <!-- ================= TROPHIES PAGE ================= -->
+  <div class="page theme-white" data-page-panel="trophy">
+    <section class="card">
+      <h2>All-Time Greatest</h2>
+      <div class="pb-grid" id="comboBestsGrid"></div>
+    </section>
+
+    <section class="card">
+      <h2>Milestones</h2>
+      <div id="milestoneList"></div>
+    </section>
+
+    <section class="card">
+      <h2>Personal Bests By Shot Type</h2>
+      <div id="typeBestsList"></div>
+      <div class="empty hidden" id="typeBestsEmpty">Log a session to start setting records.</div>
     </section>
   </div>
 
@@ -481,16 +649,36 @@
   <div class="page theme-pink" data-page-panel="layup" id="pageLayup"></div>
 
   <!-- ================= MID-RANGE PAGE ================= -->
-  <div class="page theme-yellow" data-page-panel="mid" id="pageMid"></div>
+  <div class="page theme-amber" data-page-panel="mid" id="pageMid"></div>
 
-  <p class="install-note">Tip: tap the Share icon in Safari → "Add to Home Screen" to launch this like an app. Your data is saved on this device only.</p>
+  <p class="install-note">Tip: tap the Share icon in Safari, then "Add to Home Screen", to launch this like an app. Your data is saved on this device only.</p>
 
 </main>
 
 <script>
 (function(){
   const SHOTS_PER_ROUND = 10;
-  const LOW_COLOR = '#E8642C';
+  // Canvas needs a literal colour; keep it in step with the --low CSS variable.
+  function lowColor(){ return cssVar('--low', '#D91F11'); }
+
+  // Canvas can't use CSS variables, so resolve them at draw time. This keeps
+  // every chart line locked to the same value the rest of the UI is using.
+  function cssVar(name, fallback){
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }
+
+  // When a series traces the combo line exactly it would be hidden underneath,
+  // so nudge it a couple of pixels and let the dashed combo line show through.
+  function overlapFraction(vals, combo){
+    let same = 0, total = 0;
+    for(let i=0;i<vals.length;i++){
+      if(vals[i]==null || combo[i]==null) continue;
+      total++;
+      if(Math.abs(vals[i]-combo[i]) < 0.5) same++;
+    }
+    return total ? same/total : 0;
+  }
 
   function debounce(fn, wait){
     let t;
@@ -574,16 +762,14 @@
     mid: 'mid_tracker_sessions_v1'
   };
 
-  // Goal targets live under their own keys, one per tracker suffix. They're part of
-  // your setup, so a backup that dropped them would come back missing your targets.
+  // Goal targets live under their own per-suffix keys, and the theme under its own.
+  // They're part of the setup, so a backup without them comes back misconfigured.
   const GOAL_KEYS = {
     foul: 'hoops_goal_foul',
     three: 'hoops_goal_3',
     layup: 'hoops_goal_L',
     mid: 'hoops_goal_M'
   };
-
-  const THEME_KEY = 'hoops_theme_mode';
 
   function buildBackupPayload(){
     try {
@@ -597,7 +783,7 @@
         if(raw !== null) goals[k] = raw;
       });
       if(Object.keys(goals).length) out.goals = goals;
-      const theme = localStorage.getItem(THEME_KEY);
+      const theme = localStorage.getItem('hoops_theme_mode');
       if(theme) out.theme = theme;
       return JSON.stringify(out);
     } catch(e){ return null; }
@@ -661,41 +847,6 @@
   // ---------- Per-tracker HTML template ----------
   function trackerTemplate(sfx, heading, unitLabel){
     return `
-    <section class="card" id="setupCard${sfx}">
-      <div id="newSessionPrompt${sfx}">
-        <h2>Log Practice</h2>
-        <button class="btn" id="newSessionBtn${sfx}">+ New Session</button>
-      </div>
-      <div class="hidden" id="newSessionForm${sfx}">
-        <h2>New Session</h2>
-        <div class="row">
-          <div>
-            <label for="sessionDate${sfx}">Date</label>
-            <input type="date" id="sessionDate${sfx}">
-          </div>
-          <div>
-            <label for="numRounds${sfx}">Rounds (10 ${unitLabel} each)</label>
-            <input type="number" id="numRounds${sfx}" min="1" max="30" value="5" inputmode="numeric">
-          </div>
-        </div>
-        <button class="btn" id="setRoundsBtn${sfx}">Set Rounds &amp; Start</button>
-        <button class="btn secondary" id="cancelNewSessionBtn${sfx}">Cancel</button>
-      </div>
-    </section>
-
-    <section class="card hidden" id="entryCard${sfx}">
-      <h2>Enter Makes Per Round</h2>
-      <div class="round-list" id="roundList${sfx}"></div>
-      <label for="sessionNotes${sfx}" style="margin-top:8px;">Notes (optional)</label>
-      <textarea id="sessionNotes${sfx}" rows="2" class="notes-input" placeholder="Windy, new shoes, tired legs..."></textarea>
-      <div class="live-total">
-        <span style="font-size:13px;color:var(--line);font-weight:600;">Session Total</span>
-        <span class="big" id="liveTotal${sfx}">0/0 · 0%</span>
-      </div>
-      <button class="btn" id="saveSessionBtn${sfx}">Save Session</button>
-      <button class="btn secondary" id="cancelSessionBtn${sfx}">Cancel</button>
-    </section>
-
     <section class="card hidden" id="editCard${sfx}">
       <h2>Edit Session</h2>
       <label for="editDate${sfx}">Date</label>
@@ -714,39 +865,44 @@
     </section>
 
     <section class="card">
-      <h2>Personal Bests</h2>
-      <div class="pb-grid" id="pbGrid${sfx}">
-        <div class="pb-tile"><span class="num">—</span><span class="lbl">Best Round</span><span class="sub">—</span></div>
-        <div class="pb-tile"><span class="num">—</span><span class="lbl">Best Session</span><span class="sub">—</span></div>
-        <div class="pb-tile"><span class="num">—</span><span class="lbl">Career Avg</span><span class="sub">—</span></div>
-        <div class="pb-tile"><span class="num">—</span><span class="lbl">Total Throws</span><span class="sub">—</span></div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Stats Breakdown</h2>
+      <h2>Progress<span class="cap" id="progCap"></span></h2>
       <div class="tabs" id="periodTabs${sfx}">
         <button type="button" data-period="all" class="active">All Time</button>
         <button type="button" data-period="year">By Year</button>
         <button type="button" data-period="month">By Month</button>
       </div>
-      <select id="periodSelect${sfx}" class="period-select hidden"></select>
-      <div class="pb-grid" id="periodStatsGrid${sfx}"></div>
-      <div class="zone-callout hidden" id="zoneCallout${sfx}"></div>
-      <div class="empty hidden" id="periodEmpty${sfx}">No sessions logged for this period yet.</div>
+      <div class="filter-row">
+        <div class="filter-left">
+          <div class="series-toggles hidden" id="zoneToggles${sfx}">
+            <button type="button" class="series-toggle on" data-zseries="L">
+              <span class="radial"></span>Left
+            </button>
+            <button type="button" class="series-toggle on" data-zseries="C">
+              <span class="radial"></span>Center
+            </button>
+            <button type="button" class="series-toggle on" data-zseries="R">
+              <span class="radial"></span>Right
+            </button>
+          </div>
+          <div class="goal-row">
+            <label for="goalInput${sfx}" style="margin:0;">Goal %</label>
+            <input type="number" id="goalInput${sfx}" min="0" max="100" inputmode="numeric" placeholder="none">
+          </div>
+        </div>
+        <select id="periodSelect${sfx}" class="period-select hidden"></select>
+      </div>
+      <div id="chartWrap${sfx}">
+        <canvas id="chart${sfx}" class="chart-canvas big-chart"></canvas>
+      </div>
+      <div class="goal-hint" id="goalHint${sfx}"></div>
+      <div class="empty hidden" id="chartEmpty${sfx}">Log a session to start your progress line.</div>
     </section>
 
     <section class="card">
-      <h2>Progress · Session Accuracy</h2>
-      <div class="goal-row">
-        <label for="goalInput${sfx}" style="margin:0;">Goal %</label>
-        <input type="number" id="goalInput${sfx}" min="0" max="100" inputmode="numeric" placeholder="none">
-        <span class="goal-hint" id="goalHint${sfx}"></span>
-      </div>
-      <div id="chartWrap${sfx}">
-        <canvas id="chart${sfx}" class="chart-canvas"></canvas>
-      </div>
-      <div class="empty hidden" id="chartEmpty${sfx}">Log a session to start your progress line.</div>
+      <h2>Statistics</h2>
+      <div class="pb-grid" id="periodStatsGrid${sfx}"></div>
+      <div class="zone-callout hidden" id="zoneCallout${sfx}"></div>
+      <div class="empty hidden" id="periodEmpty${sfx}">No sessions logged for this period yet.</div>
     </section>
 
     <section class="card">
@@ -766,16 +922,14 @@
   function createTracker(cfg){
     const sfx = cfg.suffix;
     const STORAGE_KEY = cfg.storageKey;
-    const HIGH_COLOR = cfg.highColor;
-    const HIGH_COLOR_DOT = cfg.highDotColor;
+    // resolved per draw so a theme switch updates the charts too
+    const HIGH = () => cssVar(cfg.colorVar, '#3ECF72');
     const $ = (name) => document.getElementById(name + sfx);
 
     let sessions = loadSessions();
-    let pendingRounds = [];
     const ZONES = cfg.zones || [];
     const HAS_ZONES = ZONES.length > 0;
     const ZONE_NAMES = { L: 'Left', C: 'Center', R: 'Right' };
-    let pendingZones = [];
     let editZones = [];
 
     function zonePickerHTML(current, idx, scope){
@@ -805,119 +959,6 @@
       return { makes, shots, pct };
     }
 
-    // ---- setup card ----
-    const sessionDateInput = $('sessionDate');
-    const numRoundsInput = $('numRounds');
-    const setRoundsBtn = $('setRoundsBtn');
-    const setupCard = $('setupCard');
-    const entryCard = $('entryCard');
-    const roundList = $('roundList');
-    const liveTotal = $('liveTotal');
-    const saveSessionBtn = $('saveSessionBtn');
-    const cancelSessionBtn = $('cancelSessionBtn');
-    const newSessionPrompt = $('newSessionPrompt');
-    const newSessionForm = $('newSessionForm');
-    const newSessionBtn = $('newSessionBtn');
-    const cancelNewSessionBtn = $('cancelNewSessionBtn');
-    const sessionNotes = $('sessionNotes');
-    const goalInput = $('goalInput');
-    const goalHint = $('goalHint');
-    const GOAL_KEY = 'hoops_goal_' + (sfx || 'foul');
-
-    sessionDateInput.value = todayISO();
-
-    function showSetupPrompt(){ newSessionForm.classList.add('hidden'); newSessionPrompt.classList.remove('hidden'); }
-    function showSetupForm(){ newSessionPrompt.classList.add('hidden'); newSessionForm.classList.remove('hidden'); }
-
-    newSessionBtn.addEventListener('click', showSetupForm);
-    cancelNewSessionBtn.addEventListener('click', showSetupPrompt);
-
-    setRoundsBtn.addEventListener('click', () => {
-      let n = parseInt(numRoundsInput.value, 10);
-      if(!n || n < 1) n = 1;
-      if(n > 30) n = 30;
-      numRoundsInput.value = n;
-      pendingRounds = new Array(n).fill(0);
-      pendingZones = new Array(n).fill(ZONES.includes('C') ? 'C' : (ZONES[0] || null));
-      sessionNotes.value = '';
-      renderRoundList();
-      setupCard.classList.add('hidden');
-      entryCard.classList.remove('hidden');
-      entryCard.scrollIntoView({ behavior:'smooth', block:'start' });
-    });
-
-    cancelSessionBtn.addEventListener('click', () => {
-      entryCard.classList.add('hidden');
-      setupCard.classList.remove('hidden');
-      showSetupPrompt();
-    });
-
-    function renderRoundList(){
-      roundList.innerHTML = '';
-      pendingRounds.forEach((val, idx) => {
-        const row = document.createElement('div');
-        row.className = 'round-row' + (HAS_ZONES ? ' has-zone' : '');
-        row.innerHTML = `
-          <span class="rlabel">Round ${idx+1}</span>
-          ${HAS_ZONES ? zonePickerHTML(pendingZones[idx], idx, 'p') : ''}
-          <div class="stepper">
-            <button type="button" data-act="dec" data-idx="${idx}" aria-label="Decrease makes for round ${idx+1}">−</button>
-            <span class="val" id="rval${sfx}-${idx}">${val}</span>
-            <span class="of10">/ 10</span>
-            <button type="button" data-act="inc" data-idx="${idx}" aria-label="Increase makes for round ${idx+1}">+</button>
-          </div>`;
-        roundList.appendChild(row);
-      });
-      updateLiveTotal();
-    }
-
-    roundList.addEventListener('click', (e) => {
-      const zoneBtn = e.target.closest('button[data-zone]');
-      if(zoneBtn){
-        const zidx = parseInt(zoneBtn.dataset.zidx, 10);
-        pendingZones[zidx] = zoneBtn.dataset.zone;
-        renderRoundList();
-        return;
-      }
-      const btn = e.target.closest('button[data-act]');
-      if(!btn) return;
-      const idx = parseInt(btn.dataset.idx, 10);
-      const act = btn.dataset.act;
-      if(act === 'inc' && pendingRounds[idx] < SHOTS_PER_ROUND) pendingRounds[idx]++;
-      if(act === 'dec' && pendingRounds[idx] > 0) pendingRounds[idx]--;
-      document.getElementById(`rval${sfx}-${idx}`).textContent = pendingRounds[idx];
-      updateLiveTotal();
-    });
-
-    function updateLiveTotal(){
-      const makes = pendingRounds.reduce((a,b)=>a+b,0);
-      const shots = pendingRounds.length * SHOTS_PER_ROUND;
-      const pct = shots ? Math.round((makes/shots)*100) : 0;
-      liveTotal.textContent = `${makes}/${shots} · ${pct}%`;
-      liveTotal.style.color = statColor(pct);
-    }
-
-    saveSessionBtn.addEventListener('click', () => {
-      const date = sessionDateInput.value || todayISO();
-      const session = { id: Date.now(), date, rounds: pendingRounds.slice(), loggedAt: new Date().toISOString() };
-      if(HAS_ZONES) session.zones = pendingZones.slice();
-      const noteText = sessionNotes.value.trim();
-      if(noteText) session.notes = noteText;
-      sessions.push(session);
-      sessions.sort((a,b) => a.date.localeCompare(b.date) || a.loggedAt.localeCompare(b.loggedAt));
-      saveSessions();
-      entryCard.classList.add('hidden');
-      setupCard.classList.remove('hidden');
-      showSetupPrompt();
-      numRoundsInput.value = pendingRounds.length;
-      pendingRounds = [];
-      renderAll();
-      bumpUnsavedCount();
-      showSavedToast('Session saved ✓ — add another below');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      setupCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
     // ---- edit card ----
     const editCard = $('editCard');
     const editDateInput = $('editDate');
@@ -941,15 +982,11 @@
       editDateInput.value = s.date;
       editNotes.value = s.notes || '';
       renderEditRoundList();
-      setupCard.classList.add('hidden');
-      entryCard.classList.add('hidden');
       editCard.classList.remove('hidden');
       editCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     function closeEditCard(){
       editCard.classList.add('hidden');
-      setupCard.classList.remove('hidden');
-      showSetupPrompt();
       editingId = null;
       editRounds = [];
     }
@@ -1034,7 +1071,74 @@
       }
     });
 
+    // ---- zone series toggles ----
+    // Zone lines are tints of this page's own colour, so they can never clash
+    // with it. Left is lightened, Centre sits near the base, Right is deepened.
+    function tint(hex, amt){
+      const h = hex.replace('#','');
+      let r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+      if(amt > 0){ r += (255-r)*amt; g += (255-g)*amt; b += (255-b)*amt; }
+      else { r *= (1+amt); g *= (1+amt); b *= (1+amt); }
+      return '#' + [r,g,b].map(v => Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+    }
+    const ZONE_TINT = { L: 0.48, C: -0.22, R: -0.47 };
+    const ZONE_LINE = {
+      L: () => tint(HIGH(), ZONE_TINT.L),
+      C: () => tint(HIGH(), ZONE_TINT.C),
+      R: () => tint(HIGH(), ZONE_TINT.R)
+    };
+    const zoneVisible = { L:true, C:true, R:true };
+    const zoneTogglesEl = $('zoneToggles');
+    if(zoneTogglesEl){
+      if(HAS_ZONES){
+        zoneTogglesEl.classList.remove('hidden');
+        // radial colours are tints of the page colour, so set them at runtime
+        syncZoneSwatches();
+        // hide toggles for zones this shot type doesn't use (layups have no centre)
+        zoneTogglesEl.querySelectorAll('[data-zseries]').forEach(b => {
+          if(!ZONES.includes(b.dataset.zseries)) b.style.display = 'none';
+          b.addEventListener('click', () => {
+            const z = b.dataset.zseries;
+            zoneVisible[z] = !zoneVisible[z];
+            b.classList.toggle('on', zoneVisible[z]);
+            renderChart();
+          });
+        });
+      } else {
+        zoneTogglesEl.classList.add('hidden');
+      }
+    }
+
+    function syncZoneSwatches(){
+      if(!zoneTogglesEl) return;
+      zoneTogglesEl.querySelectorAll('[data-zseries]').forEach(b => {
+        const z = b.dataset.zseries;
+        if(ZONE_LINE[z]) b.style.setProperty('--sc', ZONE_LINE[z]());
+      });
+    }
+
+    // Accuracy per zone across a merged practice day.
+    function dayZonePct(g, z){
+      let makes = 0, shots = 0;
+      g.rounds.forEach((m,i) => { if(g.zones[i] === z){ makes += m; shots += SHOTS_PER_ROUND; } });
+      return shots ? (makes/shots*100) : null;
+    }
+
+    // Accuracy per zone for one session, or null when that zone wasn't shot.
+    function sessionZonePct(sess, z){
+      const zs = zonesOf(sess);
+      let makes = 0, shots = 0;
+      sess.rounds.forEach((m,i) => {
+        if(zs[i] === z){ makes += m; shots += SHOTS_PER_ROUND; }
+      });
+      return shots ? (makes/shots*100) : null;
+    }
+
     // ---- goal ----
+    // Both of these are per-tracker: the suffix is what keeps the four shot types
+    // on separate keys and separate inputs.
+    const GOAL_KEY = 'hoops_goal_' + (sfx || 'foul');
+    const goalInput = $('goalInput');
     function getGoal(){
       try {
         const v = parseInt(localStorage.getItem(GOAL_KEY) || '', 10);
@@ -1084,7 +1188,7 @@
       if(gap === 0){
         el.innerHTML = `Your zones are even right now — all within a point of each other.`;
       } else {
-        el.innerHTML = `Strongest from <strong>${ZONE_NAMES[best.z]}</strong> at ${Math.round(best.pct)}%. Weakest from <strong>${ZONE_NAMES[worst.z]}</strong> at ${Math.round(worst.pct)}% — a ${gap} point gap worth practising.`;
+        el.innerHTML = `You shoot better from the <strong style="color:${ZONE_LINE[best.z]()}">${ZONE_NAMES[best.z]}</strong> at ${Math.round(best.pct)}% — ${gap} points above your <strong style="color:${ZONE_LINE[worst.z]()}">${ZONE_NAMES[worst.z]}</strong> at ${Math.round(worst.pct)}%.`;
       }
       el.classList.remove('hidden');
     }
@@ -1092,6 +1196,7 @@
     // ---- personal bests ----
     function renderPBs(){
       const grid = $('pbGrid');
+      if(!grid) return;   // personal bests now live on the Trophies page
       if(sessions.length === 0){
         grid.innerHTML = `
           <div class="pb-tile"><span class="num">—</span><span class="lbl">Best Round</span><span class="sub">—</span></div>
@@ -1170,7 +1275,11 @@
         }
       });
       const pct = shots ? Math.round((makes/shots)*100) : 0;
-      return { count:list.length, makes, shots, pct, bestRound: bestRound<0?0:bestRound, bestSessionPct: bestSessionPct<0?0:Math.round(bestSessionPct), zoneTotals };
+      const rounds = list.reduce((a,s2) => a + s2.rounds.length, 0);
+      const avgRounds = list.length ? rounds/list.length : 0;
+      const avgShots = list.length ? shots/list.length : 0;
+      return { count:list.length, makes, shots, pct, rounds, avgRounds, avgShots,
+               bestRound: bestRound<0?0:bestRound, bestSessionPct: bestSessionPct<0?0:Math.round(bestSessionPct), zoneTotals };
     }
     function renderPeriodStats(){
       if(sessions.length === 0){
@@ -1214,84 +1323,101 @@
       periodEmpty.classList.add('hidden');
       periodStatsGrid.classList.remove('hidden');
       const g = computeGroupStats(list);
-      periodStatsGrid.innerHTML = `
-        <div class="pb-tile">
-          <span class="num">${g.shots}</span>
-          <span class="lbl">Total Throws</span>
-          <span class="sub">${subLabel}</span>
-        </div>
-        <div class="pb-tile">
-          <span class="num" style="color:${statColor(g.pct)}">${g.pct}%</span>
-          <span class="lbl">Accuracy</span>
-          <span class="sub">${g.makes}/${g.shots} makes</span>
-        </div>
-        <div class="pb-tile">
-          <span class="num">${g.count}</span>
-          <span class="lbl">Sessions</span>
-          <span class="sub">logged</span>
-        </div>
-        <div class="pb-tile">
-          <span class="num" style="color:${statColor(g.bestSessionPct)}">${g.bestSessionPct}%</span>
-          <span class="lbl">Best Session</span>
-          <span class="sub">Best round ${g.bestRound}/10</span>
-        </div>` + (HAS_ZONES ? ZONES.map(z => {
+      const row = (label, sub, value, colour) => `
+        <div class="stat-row">
+          <span class="stat-left">
+            <span class="stat-label">${label}</span>
+            <span class="stat-sub">${sub}</span>
+          </span>
+          <span class="stat-value"${colour?` style="color:${colour}"`:''}>${value}</span>
+        </div>`;
+      periodStatsGrid.innerHTML =
+        row('Total Shots', subLabel, g.shots) +
+        row('Total Rounds', '10 shots each', g.rounds) +
+        row('Total Sessions', 'logged', g.count) +
+        row('Avg Rounds / Session', 'across all sessions', g.avgRounds.toFixed(1)) +
+        row('Avg Shots / Session', 'across all sessions', Math.round(g.avgShots)) +
+        row('Average Accuracy', `${g.makes}/${g.shots} makes`, g.pct+'<span class="unit">%</span>', statColor(g.pct)) +
+        (HAS_ZONES ? ZONES.map(z => {
           const zt = g.zoneTotals[z];
           const zpct = zt.shots ? Math.round((zt.makes/zt.shots)*100) : 0;
-          return `
-        <div class="pb-tile">
-          <span class="num" style="color:${zt.shots ? statColor(zpct) : 'var(--line-dim)'}">${zt.shots ? zpct+'%' : '—'}</span>
-          <span class="lbl">${ZONE_NAMES[z]}</span>
-          <span class="sub">${zt.shots ? zt.makes+'/'+zt.shots+' makes' : 'no rounds'}</span>
-        </div>`;
+          return row(ZONE_NAMES[z] + ' Average',
+                     zt.shots ? `${zt.makes}/${zt.shots} makes` : 'no rounds',
+                     zt.shots ? zpct+'<span class="unit">%</span>' : '—',
+                     zt.shots ? ZONE_LINE[z]() : 'var(--line-dim)');
         }).join('') : '');
       renderZoneCallout(g);
     }
 
     // ---- history ----
+    // Several entries of the same shot type on one date belong to one practice
+    // day, so merge them: rounds run on chronologically, totals combine, and the
+    // day gets a single chart and a single history row.
+    function dayGroups(){
+      const map = new Map();
+      sessions.slice()
+        .sort((a,b) => a.date.localeCompare(b.date) || String(a.loggedAt).localeCompare(String(b.loggedAt)))
+        .forEach(s => {
+          const g = map.get(s.date) || { date:s.date, parts:[], rounds:[], zones:[], notes:[] };
+          const zs = zonesOf(s);
+          s.rounds.forEach((m,i) => { g.rounds.push(m); g.zones.push(zs[i] || null); });
+          g.parts.push(s);
+          if(s.notes && !g.notes.includes(s.notes)) g.notes.push(s.notes);
+          map.set(s.date, g);
+        });
+      return [...map.values()];
+    }
+
     function renderHistory(){
       const list = $('historyList');
       const empty = $('historyEmpty');
       list.innerHTML = '';
       if(sessions.length === 0){ empty.classList.remove('hidden'); return; }
       empty.classList.add('hidden');
-      const ordered = sessions.slice().reverse();
-      ordered.forEach(s => {
-        const t = sessionTotals(s);
+
+      const days = dayGroups().reverse();
+      days.forEach(g => {
+        const makes = g.rounds.reduce((a,b)=>a+b,0);
+        const shots = g.rounds.length * SHOTS_PER_ROUND;
+        const pct = shots ? makes/shots*100 : 0;
+        const key = g.date.replace(/-/g,'');
         const item = document.createElement('div');
         item.className = 'session-item';
-        const zs = zonesOf(s);
-        const chips = s.rounds.map((m,i) => `<span class="chip" style="color:${statColor(m*10)}">R${i+1}${HAS_ZONES && zs[i] ? ' '+zs[i] : ''}: ${m}/10</span>`).join('');
+        const chips = g.rounds.map((m,i) => `<span class="chip" style="color:${statColor(m*10)}">R${i+1}${HAS_ZONES && g.zones[i] ? ' '+g.zones[i] : ''}: ${m}/10</span>`).join('');
+        // one Edit button per original entry so a merged day stays editable
+        const editBtns = g.parts.map((p,i) => `<button class="btn secondary" data-edit="${p.id}" style="width:auto;margin-top:0;padding:9px 16px;">Edit${g.parts.length>1?' · entry '+(i+1):''}</button>`).join('');
+        const meta = `${g.rounds.length} round${g.rounds.length===1?'':'s'} · ${makes}/${shots} makes`
+                   + (g.parts.length>1 ? ` · ${g.parts.length} entries` : '');
         item.innerHTML = `
-          <div class="session-top" data-toggle="${s.id}">
+          <div class="session-top" data-toggle="${key}">
             <div class="session-top-left">
-              <span class="session-date">${fmtDate(s.date)}</span>
-              <div class="session-meta">${s.rounds.length} round${s.rounds.length===1?'':'s'} · ${t.makes}/${t.shots} makes</div>
+              <span class="session-date">${fmtDate(g.date)}</span>
+              <div class="session-meta">${meta}</div>
             </div>
             <div class="session-top-right">
-              <span class="session-pct" style="color:${statColor(t.pct)}">${Math.round(t.pct)}%</span>
-              <span class="chevron" id="chev${sfx}-${s.id}">▾</span>
+              <span class="session-pct" style="color:${statColor(pct)}">${Math.round(pct)}%</span>
+              <span class="chevron" id="chev${sfx}-${key}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
             </div>
           </div>
           <div class="round-chart-wrap">
-            <canvas class="round-chart" id="roundchart${sfx}-${s.id}"></canvas>
+            <canvas class="round-chart" id="roundchart${sfx}-${key}"></canvas>
             <div class="round-chart-label">Makes per round (0–10)</div>
           </div>
-          <div class="session-rounds hidden" id="rounds${sfx}-${s.id}">${chips}</div>
-          ${s.notes ? `<div class="session-notes">${escapeHTML(s.notes)}</div>` : ''}
-          <div class="session-footer">
-            <button class="btn secondary" data-edit="${s.id}" style="width:auto;margin-top:0;padding:9px 16px;">Edit</button>
+          <div class="session-rounds hidden" id="rounds${sfx}-${key}">
+            <div class="chip-wrap">${chips}</div>
+            ${g.notes.length ? `<div class="session-notes">${escapeHTML(g.notes.join(' · '))}</div>` : ''}
+            <div class="session-footer" style="gap:6px">${editBtns}</div>
           </div>`;
         list.appendChild(item);
       });
-      // Measure the shared width once (one forced layout) instead of once per canvas —
-      // every round-chart canvas has the same CSS width, so re-measuring each one
-      // individually was forcing a full page layout recalculation per session.
+
+      // Measure the shared width once rather than once per canvas.
       let sharedWidth = 0;
-      if(ordered.length){
-        const firstCanvas = document.getElementById(`roundchart${sfx}-${ordered[0].id}`);
-        if(firstCanvas) sharedWidth = firstCanvas.getBoundingClientRect().width || firstCanvas.parentElement.clientWidth;
+      if(days.length){
+        const first = document.getElementById(`roundchart${sfx}-${days[0].date.replace(/-/g,'')}`);
+        if(first) sharedWidth = first.getBoundingClientRect().width || first.parentElement.clientWidth;
       }
-      ordered.forEach(s => drawRoundChart(`roundchart${sfx}-${s.id}`, s.rounds, sharedWidth));
+      days.forEach(g => drawRoundChart(`roundchart${sfx}-${g.date.replace(/-/g,'')}`, g.rounds, sharedWidth));
     }
     $('historyList').addEventListener('click', (e) => {
       const toggleEl = e.target.closest('[data-toggle]');
@@ -1299,19 +1425,39 @@
         const id = toggleEl.dataset.toggle;
         document.getElementById(`rounds${sfx}-${id}`).classList.toggle('hidden');
         document.getElementById(`chev${sfx}-${id}`).classList.toggle('open');
+        // the chart grows when open, so it has to be redrawn at the new size
+        const item = toggleEl.closest('.session-item');
+        if(item){
+          item.classList.toggle('open');
+          const g = dayGroups().find(x => x.date.replace(/-/g,'') === id);
+          const cv = document.getElementById(`roundchart${sfx}-${id}`);
+          if(g && cv){
+            const open = item.classList.contains('open');
+            const w = cv.getBoundingClientRect().width || cv.parentElement.clientWidth;
+            const tall = Math.round((w - 8) / 2 + 12);
+            animateChart(cv, open ? 38 : tall, open ? tall : 38,
+              h => drawRoundChart(`roundchart${sfx}-${id}`, g.rounds, 0, open, h));
+          }
+        }
         return;
       }
       const editBtn = e.target.closest('button[data-edit]');
       if(editBtn){ openEditCard(Number(editBtn.dataset.edit)); }
     });
 
-    function drawRoundChart(canvasId, rounds, knownWidth){
+    function drawRoundChart(canvasId, rounds, knownWidth, expanded, forceH){
       const canvas = document.getElementById(canvasId);
       if(!canvas) return;
       const ctx = canvas.getContext('2d');
       const dpr = window.devicePixelRatio || 1;
       const cssW = knownWidth || canvas.getBoundingClientRect().width || canvas.parentElement.clientWidth;
-      const cssH = 46;
+      // collapsed: a compact strip. expanded: a 4:2 plot — half as tall as it
+      // is wide — which gives the rounds room without dominating the row.
+      const isOpen = expanded !== undefined
+        ? expanded
+        : !!(canvas.closest('.session-item') && canvas.closest('.session-item').classList.contains('open'));
+      const targetH = Math.round((cssW - 4 - 4) / 2 + 6 + 6);
+      const cssH = forceH || (isOpen ? targetH : 38);
       canvas.width = cssW * dpr; canvas.height = cssH * dpr;
       canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px';
       ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -1325,22 +1471,35 @@
       ctx.strokeStyle = 'rgba(142,145,150,0.18)';
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(padL, yAt(5)); ctx.lineTo(cssW - padR, yAt(5)); ctx.stroke();
+
+      // 25% and 75% guides appear only when expanded, fading in as it grows
+      const openness = Math.max(0, Math.min(1, (cssH - 38) / Math.max(1, targetH - 38)));
+      if(openness > 0.01){
+        ctx.save();
+        ctx.setLineDash([3,3]);
+        ctx.strokeStyle = `rgba(142,145,150,${0.34*openness})`;
+        ctx.lineWidth = 1;
+        [2.5, 7.5].forEach(v => {
+          ctx.beginPath(); ctx.moveTo(padL, yAt(v)); ctx.lineTo(cssW - padR, yAt(v)); ctx.stroke();
+        });
+        ctx.restore();
+      }
       const xs = rounds.map((v,i) => xAt(i));
       const ys = rounds.map(v => yAt(v));
-      drawThresholdLine(ctx, xs, ys, rounds, 5, HIGH_COLOR, LOW_COLOR, 2);
+      drawThresholdLine(ctx, xs, ys, rounds, 5, HIGH(), lowColor(), 1.4);
       rounds.forEach((v,i) => {
         const x = xAt(i), y = yAt(v);
-        ctx.beginPath(); ctx.arc(x,y,2.6,0,Math.PI*2);
-        ctx.fillStyle = v >= 5 ? HIGH_COLOR_DOT : LOW_COLOR;
+        ctx.beginPath(); ctx.arc(x,y,2.1,0,Math.PI*2);
+        ctx.fillStyle = v >= 5 ? HIGH() : lowColor();
         ctx.fill();
       });
     }
     function renderAllRoundCharts(){
-      const ordered = sessions.slice().reverse();
-      if(!ordered.length) return;
-      const firstCanvas = document.getElementById(`roundchart${sfx}-${ordered[0].id}`);
-      const sharedWidth = firstCanvas ? (firstCanvas.getBoundingClientRect().width || firstCanvas.parentElement.clientWidth) : 0;
-      ordered.forEach(s => drawRoundChart(`roundchart${sfx}-${s.id}`, s.rounds, sharedWidth));
+      const days = dayGroups().reverse();
+      if(!days.length) return;
+      const first = document.getElementById(`roundchart${sfx}-${days[0].date.replace(/-/g,'')}`);
+      const sharedWidth = first ? (first.getBoundingClientRect().width || first.parentElement.clientWidth) : 0;
+      days.forEach(g => drawRoundChart(`roundchart${sfx}-${g.date.replace(/-/g,'')}`, g.rounds, sharedWidth));
     }
 
     // ---- main progress chart ----
@@ -1353,13 +1512,22 @@
       canvas.classList.remove('hidden'); empty.classList.add('hidden');
       const dpr = window.devicePixelRatio || 1;
       const cssW = wrap.clientWidth;
-      const cssH = 200;
+      // square plot: the 0–100% band is exactly as tall as it is wide
+      const padL0 = 34, padR0 = 10, padT0 = 14, padB0 = 26;
+      const cssH = Math.round((cssW - padL0 - padR0) + padT0 + padB0);
+      canvas.style.height = cssH + 'px';
       canvas.width = cssW * dpr; canvas.height = cssH * dpr;
       canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px';
       ctx.setTransform(dpr,0,0,dpr,0,0);
       ctx.clearRect(0,0,cssW,cssH);
-      const ordered = sessions.slice();
-      const pts = ordered.map(s => sessionTotals(s).pct);
+      // one point per practice day, so two entries of the same type on one date
+      // read as a single session on the graph
+      const ordered = dayGroups();
+      const pts = ordered.map(g => {
+        const makes = g.rounds.reduce((a,b)=>a+b,0);
+        const shots = g.rounds.length * SHOTS_PER_ROUND;
+        return shots ? makes/shots*100 : 0;
+      });
       const padL = 34, padR = 10, padT = 14, padB = 26;
       const plotW = cssW - padL - padR;
       const plotH = cssH - padT - padB;
@@ -1373,8 +1541,11 @@
         ctx.fillText(v + '%', 2, y+3);
       });
       const n = pts.length;
-      const stepX = n > 1 ? plotW/(n-1) : 0;
-      function xAt(i){ return padL + (n>1 ? i*stepX : plotW/2); }
+      // inset the first and last points so they aren't flush against the axes
+      const inset = n > 1 ? Math.min(16, plotW*0.06) : 0;
+      const innerW = plotW - inset*2;
+      const stepX = n > 1 ? innerW/(n-1) : 0;
+      function xAt(i){ return padL + inset + (n>1 ? i*stepX : innerW/2); }
       function yAt(v){ return padT + plotH - (v/100)*plotH; }
       const xs = pts.map((v,i) => xAt(i));
       const ys = pts.map(v => yAt(v));
@@ -1386,7 +1557,47 @@
       ctx.closePath();
       ctx.fillStyle = 'rgba(62,207,114,0.08)';
       ctx.fill();
-      drawThresholdLine(ctx, xs, ys, pts, 50, HIGH_COLOR, LOW_COLOR, 2.5);
+      // zone lines sit under the main line so the page colour stays dominant
+      let anyOverlap = false;
+      if(HAS_ZONES){
+        const shown = ZONES.filter(z => zoneVisible[z]);
+        shown.forEach((z, si) => {
+          const vals = ordered.map(g => dayZonePct(g, z));
+          // offset any zone that traces the combo line so it stays visible
+          const ov = overlapFraction(vals, pts);
+          let dy = 0;
+          if(ov > 0.5){ dy = (si % 2 === 0 ? -1 : 1) * (2.5 + Math.floor(si/2)*2.5); anyOverlap = true; }
+          ctx.strokeStyle = ZONE_LINE[z]();
+          ctx.lineWidth = 1.2;
+          ctx.globalAlpha = 0.95;
+          for(let i=0;i<n-1;i++){
+            if(vals[i]==null || vals[i+1]==null) continue;
+            ctx.beginPath();
+            ctx.moveTo(xAt(i), yAt(vals[i])+dy);
+            ctx.lineTo(xAt(i+1), yAt(vals[i+1])+dy);
+            ctx.stroke();
+          }
+          vals.forEach((v,i) => {
+            if(v==null) return;
+            ctx.beginPath();
+            ctx.arc(xAt(i), yAt(v)+dy, 1.9, 0, Math.PI*2);
+            ctx.fillStyle = ZONE_LINE[z]();
+            ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+        });
+      }
+
+      // combo line for this shot type, in the page colour. Dashed when a zone
+      // runs along it, so the line underneath still reads.
+      ctx.save();
+      ctx.strokeStyle = HIGH();
+      ctx.lineWidth = 2;
+      if(anyOverlap) ctx.setLineDash([7,4]);
+      ctx.beginPath();
+      pts.forEach((v,i) => i ? ctx.lineTo(xAt(i), yAt(v)) : ctx.moveTo(xAt(i), yAt(v)));
+      ctx.stroke();
+      ctx.restore();
 
       // goal line
       const goal = getGoal();
@@ -1407,25 +1618,30 @@
       }
       pts.forEach((v,i) => {
         const x = xAt(i), y = yAt(v);
-        ctx.beginPath(); ctx.arc(x,y,3.2,0,Math.PI*2);
-        ctx.fillStyle = v >= 50 ? HIGH_COLOR_DOT : LOW_COLOR;
+        ctx.beginPath(); ctx.arc(x,y,2.5,0,Math.PI*2);
+        ctx.fillStyle = HIGH();
         ctx.fill();
       });
       ctx.fillStyle = '#8E9196';
       ctx.font = '10px monospace';
-      const labelIdxs = n === 1 ? [0] : n === 2 ? [0,1] : [0, Math.floor((n-1)/2), n-1];
-      const seen = new Set();
-      labelIdxs.forEach(i => {
-        if(seen.has(i)) return; seen.add(i);
-        const label = fmtDate(ordered[i].date).replace(/, \d{4}/,'');
-        const x = xAt(i);
+      // Label every point that fits. Only thin out when labels would collide,
+      // so no practice day silently disappears from the axis.
+      const labels = ordered.map(g => fmtDate(g.date).replace(/, \d{4}/,''));
+      const widest = Math.max(...labels.map(l => ctx.measureText(l).width));
+      const every = Math.max(1, Math.ceil((widest + 10) / Math.max(stepX, 1)));
+      for(let i=0;i<n;i++){
+        const isEdge = i===0 || i===n-1;
+        if(!isEdge && i % every !== 0) continue;
+        // never let a middle label crash into the last one
+        if(!isEdge && (n-1-i) * stepX < widest + 6) continue;
         ctx.textAlign = i===0 ? 'left' : (i===n-1 ? 'right' : 'center');
-        ctx.fillText(label, x, cssH - 8);
-      });
+        ctx.fillText(labels[i], i===0 ? padL : (i===n-1 ? cssW - padR : xAt(i)), cssH - 8);
+      }
       ctx.textAlign = 'left';
     }
 
     function renderAll(){
+      syncZoneSwatches();
       renderPBs();
       renderPeriodStats();
       renderHistory();
@@ -1440,6 +1656,9 @@
     return {
       getSessions: () => sessions,
       refresh: renderAll,
+      // Canvases measure 0 while their page is display:none, so charts must be
+      // redrawn once the page actually becomes visible.
+      redraw: () => { syncZoneSwatches(); renderChart(); renderAllRoundCharts(); },
       reloadFromStorage: () => { sessions = loadSessions(); goalInput.value = getGoal() === null ? '' : getGoal(); renderAll(); },
       addSession: (sess) => {
         sessions.push(sess);
@@ -1450,10 +1669,10 @@
     };
   }
 
-  const foulTracker = createTracker({ suffix: '', storageKey: 'ft_tracker_sessions_v1', highColor: '#3ECF72', highDotColor: '#3ECF72' });
-  const threeTracker = createTracker({ suffix: '3', storageKey: 'tp_tracker_sessions_v1', highColor: '#57A6FF', highDotColor: '#57A6FF', zones: ['L','C','R'] });
-  const layupTracker = createTracker({ suffix: 'L', storageKey: 'lay_tracker_sessions_v1', highColor: '#FF6FB5', highDotColor: '#FF6FB5', zones: ['L','R'] });
-  const midTracker  = createTracker({ suffix: 'M', storageKey: 'mid_tracker_sessions_v1', highColor: '#FFC53D', highDotColor: '#FFC53D', zones: ['L','C','R'] });
+  const foulTracker = createTracker({ suffix: '', storageKey: 'ft_tracker_sessions_v1', colorVar: '--accent-green' });
+  const threeTracker = createTracker({ suffix: '3', storageKey: 'tp_tracker_sessions_v1', colorVar: '--accent-blue', zones: ['L','C','R'] });
+  const layupTracker = createTracker({ suffix: 'L', storageKey: 'lay_tracker_sessions_v1', colorVar: '--accent-pink', zones: ['L','R'] });
+  const midTracker  = createTracker({ suffix: 'M', storageKey: 'mid_tracker_sessions_v1', colorVar: '--accent-amber', zones: ['L','C','R'] });
 
   // ---------- Main nav ----------
   const mainTabs = document.getElementById('mainTabs');
@@ -1462,8 +1681,19 @@
       const target = btn.dataset.page;
       document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.dataset.pagePanel === target));
       mainTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      const tb = document.getElementById('trophyBtn');
+      if(tb) tb.classList.remove('active-icon');
+      document.getElementById('navWrap').classList.remove('hidden');
+      setGlow(target);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      if(target === 'all') renderComboPage();
+      // The page was hidden until now, so its charts have no size yet.
+      requestAnimationFrame(() => {
+        if(target === 'all'){ renderComboPage(); }
+        else {
+          const tr = { foul:foulTracker, three:threeTracker, layup:layupTracker, mid:midTracker }[target];
+          if(tr) tr.redraw();
+        }
+      });
     });
   });
 
@@ -1507,10 +1737,10 @@
   }
 
   const TRACKER_DEFS = [
-    { key:'foul',  label:'Foul Shots', color:'var(--accent-green)', line:'#3ECF72', dot:'#3ECF72' },
-    { key:'three', label:'3-Pointers', color:'var(--accent-blue)',  line:'#57A6FF', dot:'#57A6FF' },
-    { key:'layup', label:'Layups',     color:'var(--accent-pink)',  line:'#FF6FB5', dot:'#FF6FB5' },
-    { key:'mid',   label:'Mid-Range',  color:'var(--accent-yellow)',line:'#FFC53D', dot:'#FFC53D' }
+    { key:'foul',  label:'Foul',  color:'var(--accent-green)', v:'--accent-green' },
+    { key:'three', label:'3-pt',  color:'var(--accent-blue)',  v:'--accent-blue' },
+    { key:'layup', label:'Layup', color:'var(--accent-pink)',  v:'--accent-pink' },
+    { key:'mid',   label:'Mid',   color:'var(--accent-amber)', v:'--accent-amber' }
   ];
 
   function allTrackerSessions(){
@@ -1540,6 +1770,9 @@
 
   function renderComboPage(){
     renderComboBests();
+    renderComboHistory();
+    renderMilestones();
+    renderTypeBests();
     const all = allTrackerSessions();
     const everySession = TRACKER_DEFS.flatMap(d => all[d.key]);
 
@@ -1613,31 +1846,71 @@
       }
     }
 
-    let tiles = `
-      <div class="pb-tile">
-        <span class="num">${combinedAgg.shots}</span>
-        <span class="lbl">Total Throws</span>
-        <span class="sub">${subLabel}</span>
-      </div>
-      <div class="pb-tile">
-        <span class="num" style="color:${statColor(combinedPct)}">${combinedPct}%</span>
-        <span class="lbl">Combined Accuracy</span>
-        <span class="sub">${combinedAgg.makes}/${combinedAgg.shots} makes</span>
-        ${trendHTML}
+    const crow = (label, sub, value, colour, extra) => `
+      <div class="stat-row">
+        <span class="stat-left">
+          <span class="stat-label">${label}</span>
+          <span class="stat-sub">${sub}</span>
+          ${extra || ''}
+        </span>
+        <span class="stat-value"${colour?` style="color:${colour}"`:''}>${value}</span>
       </div>`;
+
+    const totRounds = combinedList.reduce((a,s2) => a + s2.rounds.length, 0);
+    const dayCount = new Set(combinedList.map(s2 => s2.date)).size;
+    const avgRounds = dayCount ? totRounds/dayCount : 0;
+    const avgShots  = dayCount ? combinedAgg.shots/dayCount : 0;
+
+    let tiles =
+      crow('Total Shots', subLabel, combinedAgg.shots) +
+      crow('Total Rounds', '10 shots each', totRounds) +
+      crow('Total Sessions', 'practice days', dayCount) +
+      crow('Avg Rounds / Session', 'across all sessions', avgRounds.toFixed(1)) +
+      crow('Avg Shots / Session', 'across all sessions', Math.round(avgShots)) +
+      crow('Average Accuracy', `${combinedAgg.makes}/${combinedAgg.shots} makes`,
+           combinedPct+'<span class="unit">%</span>', null, trendHTML);
 
     TRACKER_DEFS.forEach(d => {
       const agg = sumAll(filtered[d.key]);
       const p = agg.shots ? Math.round((agg.makes/agg.shots)*100) : null;
-      tiles += `
-      <div class="pb-tile">
-        <span class="num" style="color:${p===null?'var(--line-dim)':statColor(p)}">${p===null?'—':p+'%'}</span>
-        <span class="lbl">${d.label}</span>
-        <span class="sub">${agg.shots ? agg.makes+'/'+agg.shots+' makes' : 'no sessions'}</span>
-      </div>`;
+      tiles += crow(d.label,
+        agg.shots ? `${agg.makes}/${agg.shots} makes` : 'no sessions',
+        p===null ? '—' : p+'<span class="unit">%</span>',
+        p===null ? 'var(--line-dim)' : null);
     });
 
+    // combined zone averages across every shot type that tracks zones
+    const zTot = { L:{makes:0,shots:0}, C:{makes:0,shots:0}, R:{makes:0,shots:0} };
+    let anyZone = false;
+    TRACKER_DEFS.forEach(d => {
+      filtered[d.key].forEach(sess => {
+        if(!Array.isArray(sess.zones)) return;
+        sess.rounds.forEach((m,i) => {
+          const z = sess.zones[i];
+          if(z && zTot[z]){ zTot[z].makes += m; zTot[z].shots += SHOTS_PER_ROUND; anyZone = true; }
+        });
+      });
+    });
+    if(anyZone){
+      ['L','C','R'].forEach(z => {
+        const t2 = zTot[z];
+        const p = t2.shots ? Math.round(t2.makes/t2.shots*100) : null;
+        tiles += crow(ZONE_LABELS[z] + ' Average',
+          t2.shots ? `${t2.makes}/${t2.shots} makes` : 'no rounds',
+          p===null ? '—' : p+'<span class="unit">%</span>',
+          p===null ? 'var(--line-dim)' : null);
+      });
+    }
+
     comboStatsGrid.innerHTML = tiles;
+    const pc = document.getElementById('progCap');
+    if(pc) pc.textContent = subLabel;
+    const hc = document.getElementById('histCap');
+    if(hc){
+      const n = new Set(combinedList.map(x => x.date)).size;
+      hc.textContent = n ? `${n} day${n===1?'':'s'}` : '';
+    }
+    renderPerfNotes(all, zTot, anyZone);
 
     // chart series by date
     const dateSet = new Set(combinedList.map(s => s.date));
@@ -1669,11 +1942,9 @@
 
     if(everySession.length === 0){
       grid.classList.remove('hidden');
-      grid.innerHTML = `
-        <div class="pb-tile"><span class="num">—</span><span class="lbl">Best Shot Type</span><span class="sub">—</span></div>
-        <div class="pb-tile"><span class="num">—</span><span class="lbl">Most Accurate Day</span><span class="sub">—</span></div>
-        <div class="pb-tile"><span class="num">—</span><span class="lbl">Most Shots In A Day</span><span class="sub">—</span></div>
-        <div class="pb-tile"><span class="num">—</span><span class="lbl">Best Single Round</span><span class="sub">—</span></div>`;
+      grid.innerHTML = ['Best Shot Type','Most Accurate Day','Most Shots In A Day','Best Single Round']
+        .map(l => `<div class="record"><div class="record-main"><div class="record-label">${l}</div><div class="record-sub">Not set yet</div></div><div class="record-value" style="color:var(--line-dim)">—</div></div>`)
+        .join('');
       return;
     }
     grid.classList.remove('hidden');
@@ -1737,27 +2008,469 @@
     const bestRoundColor = colorOf(bestRound.label);
     const neutral = 'var(--accent-white)';
 
-    grid.innerHTML = `
-      <div class="pb-tile">
-        <span class="num" style="color:${bestTypeColor}">${Math.round(bestType.pct)}%</span>
-        <span class="lbl">Best Shot Type</span>
-        <span class="sub" style="color:${bestTypeColor}">${bestType.label} · ${bestType.makes}/${bestType.shots}</span>
-      </div>
-      <div class="pb-tile">
-        <span class="num" style="color:${neutral}">${Math.round(dayRecord.pct)}%</span>
-        <span class="lbl">Most Accurate Day</span>
-        <span class="sub" style="color:${neutral}">${fmtDate(dayRecord.date)} · ${dayRecord.makes}/${dayRecord.shots}</span>
-      </div>
-      <div class="pb-tile">
-        <span class="num" style="color:${neutral}">${biggestDay.shots}</span>
-        <span class="lbl">Most Shots In A Day</span>
-        <span class="sub" style="color:${neutral}">${fmtDate(biggestDay.date)} · ${biggestDay.makes} made</span>
-      </div>
-      <div class="pb-tile">
-        <span class="num" style="color:${bestRoundColor}">${bestRound.makes}/10</span>
-        <span class="lbl">Best Single Round</span>
-        <span class="sub" style="color:${bestRoundColor}">${bestRound.label}${bestRound.zone ? ' ('+ZONE_LABELS[bestRound.zone]+')' : ''} · ${fmtDate(bestRound.date)}</span>
+    const rec = (label, sub, value, colour) => `
+      <div class="record">
+        <div class="record-main">
+          <div class="record-label">${label}</div>
+          <div class="record-sub">${sub}</div>
+        </div>
+        <div class="record-value" style="color:${colour}">${value}</div>
       </div>`;
+
+    grid.innerHTML =
+      rec('Best Shot Type', `${bestType.label} · ${bestType.makes}/${bestType.shots}`,
+          Math.round(bestType.pct)+'<span class="unit">%</span>', bestTypeColor) +
+      rec('Most Accurate Day', `${fmtDate(dayRecord.date)} · ${dayRecord.makes}/${dayRecord.shots}`,
+          Math.round(dayRecord.pct)+'<span class="unit">%</span>', neutral) +
+      rec('Most Shots In A Day', `${fmtDate(biggestDay.date)} · ${biggestDay.makes} made`,
+          biggestDay.shots, neutral) +
+      rec('Best Single Round', `${bestRound.label}${bestRound.zone ? ' ('+ZONE_LABELS[bestRound.zone]+')' : ''} · ${fmtDate(bestRound.date)}`,
+          bestRound.makes+'<span class="unit">/10</span>', bestRoundColor);
+  }
+
+  // ---------- Progress chart series visibility ----------
+  const seriesVisible = { foul:true, three:true, layup:true, mid:true };
+  const seriesToggles = document.getElementById('seriesToggles');
+
+  seriesToggles.querySelectorAll('.series-toggle[data-series]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.series;
+      seriesVisible[key] = !seriesVisible[key];
+      btn.classList.toggle('on', seriesVisible[key]);
+      renderComboPage();
+    });
+  });
+
+  const ZONE_COL = { L:'var(--zone-left)', C:'var(--zone-center)', R:'var(--zone-right)' };
+
+  // Inline line icons — no emoji, so they inherit theme colour and stay consistent.
+  const ICONS = {
+    target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
+    pin:'<path d="M12 21s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10z"/><circle cx="12" cy="11" r="2.2"/>',
+    up:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    down:'<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',
+    flat:'<path d="M4 12h16"/>',
+    battery:'<rect x="2" y="8" width="16" height="9" rx="2"/><path d="M22 11v3"/><path d="M6 11v3"/>',
+    star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>',
+    ball:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18"/><path d="M5.6 5.6c3.6 3.6 9.2 3.6 12.8 0M5.6 18.4c3.6-3.6 9.2-3.6 12.8 0"/>',
+    hundred:'<path d="M5 8v8M9 8v8M5 12h4"/><circle cx="15" cy="12" r="3.2"/><circle cx="21" cy="12" r="0.1"/>',
+    flame:'<path d="M12 3s4 4 4 7a4 4 0 0 1-8 0c0-1 .5-2 1-2.5C9.5 9 12 7 12 3z"/><path d="M8.5 13.5A5.5 5.5 0 0 0 12 21a5.5 5.5 0 0 0 3.5-7.5"/>',
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+    trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h2.5a2 2 0 0 1 0 4H17M7 5H4.5a2 2 0 0 0 0 4H7"/>',
+    check:'<path d="M20 6L9 17l-5-5"/>',
+    dot:'<circle cx="12" cy="12" r="3"/>'
+  };
+  function icon(name, size){
+    const p = ICONS[name] || ICONS.dot;
+    return `<svg viewBox="0 0 24 24" width="${size||17}" height="${size||17}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  }
+
+  // ---------- Performance notes ----------
+  // Turns the logged data into a few plain-language observations: which shot
+  // type and zone need work, whether accuracy rises or falls within a session,
+  // and where fatigue tends to set in.
+  function renderPerfNotes(all, zTot, anyZone){
+    const el = document.getElementById('perfNotes');
+    if(!el) return;
+    const every = TRACKER_DEFS.flatMap(d => all[d.key]);
+    if(every.length === 0){
+      el.innerHTML = `<div class="note-empty">Log a few sessions and hoops will start pointing out patterns here.</div>`;
+      return;
+    }
+
+    const notes = [];
+    const pctOfList = list => {
+      let m=0,sh=0;
+      list.forEach(x => { m += x.rounds.reduce((a,b)=>a+b,0); sh += x.rounds.length*SHOTS_PER_ROUND; });
+      return sh ? m/sh*100 : null;
+    };
+
+    // 1. weakest shot type
+    const typeStats = TRACKER_DEFS
+      .map(d => ({ d, pct: pctOfList(all[d.key]), n: all[d.key].length }))
+      .filter(o => o.pct !== null && o.n > 0);
+    if(typeStats.length >= 2){
+      typeStats.sort((a,b) => a.pct - b.pct);
+      const worst = typeStats[0], best = typeStats[typeStats.length-1];
+      notes.push({
+        icon:'target', tone:'focus',
+        title:`Train your ${worst.d.label.toLowerCase()}`,
+        body:`At ${Math.round(worst.pct)}% it's your weakest shot — ${Math.round(best.pct - worst.pct)} points behind your ${best.d.label.toLowerCase()} at ${Math.round(best.pct)}%.`,
+        colour: worst.d.color
+      });
+    }
+
+    // 2. weakest zone
+    if(anyZone){
+      const zs = ['L','C','R']
+        .map(z => ({ z, pct: zTot[z].shots ? zTot[z].makes/zTot[z].shots*100 : null, shots: zTot[z].shots }))
+        .filter(o => o.pct !== null);
+      if(zs.length >= 2){
+        zs.sort((a,b) => a.pct - b.pct);
+        const w = zs[0], b = zs[zs.length-1];
+        const gap = Math.round(b.pct - w.pct);
+        if(gap >= 3){
+          notes.push({
+            icon:'pin', tone:'focus',
+            title:`${ZONE_LABELS[w.z]} side needs reps`,
+            body:`You shoot ${Math.round(w.pct)}% from the ${ZONE_LABELS[w.z].toLowerCase()} versus ${Math.round(b.pct)}% from the ${ZONE_LABELS[b.z].toLowerCase()} — ${[8,11,18].includes(gap)?'an':'a'} ${gap} point gap.`,
+            colour: ZONE_COL[w.z]
+          });
+        }
+      }
+    }
+
+    // 3. warm-up vs fade: compare first third of rounds against last third
+    let firstMakes=0, firstShots=0, lastMakes=0, lastShots=0;
+    every.forEach(sess => {
+      const n = sess.rounds.length;
+      if(n < 3) return;
+      const cut = Math.floor(n/3);
+      for(let i=0;i<cut;i++){ firstMakes += sess.rounds[i]; firstShots += SHOTS_PER_ROUND; }
+      for(let i=n-cut;i<n;i++){ lastMakes += sess.rounds[i]; lastShots += SHOTS_PER_ROUND; }
+    });
+    if(firstShots && lastShots){
+      const a = firstMakes/firstShots*100, b = lastMakes/lastShots*100;
+      const diff = Math.round(b - a);
+      if(diff >= 4){
+        notes.push({ icon:'up', tone:'good', title:'You shoot better as you go',
+          body:`Your last rounds average ${Math.round(b)}% versus ${Math.round(a)}% at the start — worth a longer warm-up before you count reps.` });
+      } else if(diff <= -4){
+        notes.push({ icon:'down', tone:'watch', title:'You fade late in sessions',
+          body:`Your last rounds drop to ${Math.round(b)}% from ${Math.round(a)}% early on — consider shorter sessions or a rest partway.` });
+      } else {
+        notes.push({ icon:'flat', tone:'good', title:'Your form holds steady',
+          body:`Start and end of session are within ${Math.abs(diff)} point${Math.abs(diff)===1?'':'s'} of each other — good consistency.` });
+      }
+    }
+
+    // 4. fatigue point: first round index that sits clearly below your own average
+    const maxR = every.reduce((m,s2) => Math.max(m, s2.rounds.length), 0);
+    if(maxR >= 6){
+      const avgAt = [];
+      for(let i=0;i<maxR;i++){
+        let sum=0, cnt=0;
+        every.forEach(s2 => { if(i < s2.rounds.length){ sum += s2.rounds[i]; cnt++; } });
+        avgAt.push(cnt >= 2 ? sum/cnt : null);
+      }
+      const valid = avgAt.filter(v => v !== null);
+      if(valid.length >= 5){
+        const overall = valid.reduce((a,b)=>a+b,0)/valid.length;
+        let dropIdx = -1;
+        for(let i=Math.floor(maxR/2); i<avgAt.length; i++){
+          if(avgAt[i] !== null && avgAt[i] < overall - 0.6){ dropIdx = i; break; }
+        }
+        if(dropIdx > 0){
+          notes.push({ icon:'battery', tone:'watch', title:`Fatigue shows around round ${dropIdx+1}`,
+            body:`Your average drops to ${avgAt[dropIdx].toFixed(1)}/10 there, against ${overall.toFixed(1)}/10 across a session. A break before that round may help.` });
+        }
+      }
+    }
+
+    // 5. best and worst day
+    const byDay = new Map();
+    every.forEach(sess => {
+      const m = sess.rounds.reduce((a,b)=>a+b,0), sh = sess.rounds.length*SHOTS_PER_ROUND;
+      const cur = byDay.get(sess.date) || {m:0,sh:0};
+      cur.m += m; cur.sh += sh; byDay.set(sess.date, cur);
+    });
+    if(byDay.size >= 3){
+      const days = [...byDay.entries()].map(([d,v]) => ({d, pct:v.m/v.sh*100}));
+      days.sort((a,b) => b.pct - a.pct);
+      notes.push({ icon:'star', tone:'good', title:'Your benchmark day',
+        body:`${fmtDate(days[0].d)} at ${Math.round(days[0].pct)}% is your best full day so far — that's the number to chase.` });
+    }
+
+    el.innerHTML = notes.map(n => `
+      <div class="perf-note ${n.tone}">
+        <div class="perf-icon"${n.colour?` style="color:${n.colour}"`:''}>${icon(n.icon)}</div>
+        <div class="perf-body">
+          <div class="perf-title">${n.title}</div>
+          <div class="perf-text">${n.body}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  // Canvas can't be CSS-transitioned because it is redrawn each frame, so the
+  // height is animated manually and the chart re-rendered as it grows.
+  function animateChart(canvas, from, to, draw){
+    if(!canvas) return;
+    if(canvas._anim) cancelAnimationFrame(canvas._anim);
+    const DUR = 260, t0 = performance.now();
+    const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;   // easeInOutCubic
+    (function step(now){
+      const p = Math.min(1, (now - t0) / DUR);
+      const h = Math.round(from + (to - from) * ease(p));
+      draw(h);
+      if(p < 1) canvas._anim = requestAnimationFrame(step);
+      else canvas._anim = null;
+    })(t0);
+  }
+
+  // rounds + shot-type marks per day, so a chart can be recoloured on expand
+  const comboRoundData = {};
+
+  // ---------- Combined session history (All page) ----------
+  function renderComboHistory(){
+    const list = document.getElementById('comboHistoryList');
+    const empty = document.getElementById('comboHistoryEmpty');
+    if(!list) return;
+    const all = allTrackerSessions();
+    const everySession = TRACKER_DEFS.flatMap(d => all[d.key].map(s => ({...s, _type: d.key})));
+
+    if(everySession.length === 0){
+      list.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+
+    // group every shot type logged on the same date into one entry
+    const byDate = new Map();
+    everySession.forEach(s => {
+      const cur = byDate.get(s.date) || { date: s.date, parts: [], notes: null };
+      cur.parts.push(s);
+      if(!cur.notes && s.notes) cur.notes = s.notes;
+      byDate.set(s.date, cur);
+    });
+
+    const days = [...byDate.values()].sort((a,b) => b.date.localeCompare(a.date));
+    list.innerHTML = days.map(day => {
+      let makes = 0, shots = 0;
+      day.parts.forEach(p => {
+        makes += p.rounds.reduce((a,b)=>a+b,0);
+        shots += p.rounds.length * SHOTS_PER_ROUND;
+      });
+      const pct = shots ? Math.round(makes/shots*100) : 0;
+      // one chip per shot type, totals combined across repeat entries
+      const byType = new Map();
+      day.parts.forEach(p => {
+        const cur = byType.get(p._type) || { makes:0, shots:0, entries:0 };
+        cur.makes += p.rounds.reduce((a,b)=>a+b,0);
+        cur.shots += p.rounds.length * SHOTS_PER_ROUND;
+        cur.entries += 1;
+        byType.set(p._type, cur);
+      });
+      const typeChips = TRACKER_DEFS.filter(d => byType.has(d.key)).map(d => {
+        const t2 = byType.get(d.key);
+        return `<span class="chip" style="color:${d.color};width:auto;padding:4px 8px;">${d.label} ${t2.makes}/${t2.shots}</span>`;
+      }).join('');
+      // per-round detail, grouped by the block it was shot in, revealed on tap
+      const blocks = day.parts.slice()
+        .sort((a,b) => String(a.loggedAt).localeCompare(String(b.loggedAt)) || (a.id - b.id))
+        .map(p => {
+          const def = TRACKER_DEFS.find(d => d.key === p._type);
+          const zs = Array.isArray(p.zones) ? p.zones : [];
+          const chips = p.rounds.map((m,i) =>
+            `<span class="chip" style="color:${statColor(m*10)}">R${i+1}${zs[i] ? ' '+zs[i] : ''}: ${m}/10</span>`).join('');
+          const bm = p.rounds.reduce((a,b)=>a+b,0), bs = p.rounds.length*SHOTS_PER_ROUND;
+          return `<div class="round-block">
+              <div class="round-block-head" style="color:${def?def.color:'var(--line)'}">
+                ${def?def.label:'Session'} · ${bm}/${bs}
+              </div>
+              <div class="chip-wrap">${chips}</div>
+            </div>`;
+        }).join('');
+      const key = day.date;
+      return `
+        <div class="session-item">
+          <div class="session-top" data-ctoggle="${key}">
+            <div class="session-top-left">
+              <span class="session-date">${fmtDate(day.date)}</span>
+              <div class="session-meta">${byType.size} shot type${byType.size===1?'':'s'} · ${makes}/${shots} makes</div>
+            </div>
+            <div class="session-top-right">
+              <span class="session-pct" style="color:${statColor(pct)}">${pct}%</span>
+              <span class="chevron" id="cchev-${key}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            </div>
+          </div>
+          <div class="round-chart-wrap">
+            <canvas class="round-chart" id="combohist-${day.date}"></canvas>
+            <div class="round-chart-label">Every round in the order shot (0–10)</div>
+          </div>
+          <div class="session-rounds hidden" id="crounds-${key}">
+            <div class="chip-wrap type-totals">${typeChips}</div>
+            ${blocks}
+            ${day.notes ? `<div class="session-notes">${escapeHTML(day.notes)}</div>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+
+    // expand / collapse the per-round detail
+    if(!list.dataset.bound){
+      list.dataset.bound = '1';
+      list.addEventListener('click', (e) => {
+        const t = e.target.closest('[data-ctoggle]');
+        if(!t) return;
+        const k = t.dataset.ctoggle;
+        const rows = document.getElementById('crounds-'+k);
+        const chev = document.getElementById('cchev-'+k);
+        if(rows) rows.classList.toggle('hidden');
+        if(chev) chev.classList.toggle('open');
+        const open = rows && !rows.classList.contains('hidden');
+        const item = t.closest('.session-item');
+        if(item) item.classList.toggle('open', open);
+        const d = comboRoundData[k];
+        if(d){
+          const cv = document.getElementById('combohist-'+k);
+          const w = cv ? (cv.getBoundingClientRect().width || cv.parentElement.clientWidth) : 0;
+          const tall = Math.round((w - 8) / 2 + 12);
+          animateChart(cv, open ? 38 : tall, open ? tall : 38,
+            h => drawComboRoundChart('combohist-'+k, d.rounds, 0, d.marks, open, h));
+        }
+      });
+    }
+
+    // draw each day's combined round curve
+    const first = document.getElementById(`combohist-${days[0].date}`);
+    const sharedWidth = first ? (first.getBoundingClientRect().width || first.parentElement.clientWidth) : 0;
+    days.forEach(day => {
+      // Every round that day in the order it was actually shot. Entries saved
+      // together share a timestamp, so id (which increments as each block is
+      // created) breaks the tie and preserves the true sequence — a foul set at
+      // the start and another at the end stay apart, which is what makes
+      // fatigue across a session readable.
+      const rounds = [], marks = [];
+      day.parts.slice()
+        .sort((a,b) => String(a.loggedAt).localeCompare(String(b.loggedAt)) || (a.id - b.id))
+        .forEach(p => {
+          const def = TRACKER_DEFS.find(d => d.key === p._type);
+          p.rounds.forEach(m => { rounds.push(m); marks.push(def ? def.v : null); });
+        });
+      comboRoundData[day.date] = { rounds, marks };
+      drawComboRoundChart(`combohist-${day.date}`, rounds, sharedWidth, marks, false);
+    });
+  }
+
+  function drawComboRoundChart(canvasId, rounds, knownWidth, marks, showTypes, forceH){
+    const canvas = document.getElementById(canvasId);
+    if(!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = knownWidth || canvas.getBoundingClientRect().width || canvas.parentElement.clientWidth;
+    const item = canvas.closest('.session-item');
+    const isOpen = !!(item && item.classList.contains('open'));
+    const targetH = Math.round((cssW - 4 - 4) / 2 + 6 + 6);
+    const cssH = forceH || (isOpen ? targetH : 38);
+    canvas.width = cssW*dpr; canvas.height = cssH*dpr;
+    canvas.style.width = cssW+'px'; canvas.style.height = cssH+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,cssW,cssH);
+    const padL=4, padR=4, padT=6, padB=6;
+    const plotW=cssW-padL-padR, plotH=cssH-padT-padB;
+    const n = rounds.length;
+    const xAt = i => padL + (n>1 ? i*(plotW/(n-1)) : plotW/2);
+    const yAt = v => padT + plotH - (v/10)*plotH;
+    ctx.strokeStyle = 'rgba(142,145,150,0.18)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, yAt(5)); ctx.lineTo(cssW-padR, yAt(5)); ctx.stroke();
+
+    // 25% and 75% guides fade in as the chart expands
+    const openness = Math.max(0, Math.min(1, (cssH - 38) / Math.max(1, targetH - 38)));
+    if(openness > 0.01){
+      ctx.save();
+      ctx.setLineDash([3,3]);
+      ctx.strokeStyle = `rgba(142,145,150,${0.34*openness})`;
+      ctx.lineWidth = 1;
+      [2.5, 7.5].forEach(v => {
+        ctx.beginPath(); ctx.moveTo(padL, yAt(v)); ctx.lineTo(cssW-padR, yAt(v)); ctx.stroke();
+      });
+      ctx.restore();
+    }
+    const comboCol = cssVar('--chalk', '#14171A');
+    const xs = rounds.map((v,i)=>xAt(i));
+    const ys = rounds.map(v=>yAt(v));
+    drawThresholdLine(ctx, xs, ys, rounds, 5, comboCol, lowColor(), 1.4);
+    rounds.forEach((v,i)=>{
+      ctx.beginPath(); ctx.arc(xAt(i), yAt(v), 2.1, 0, Math.PI*2);
+      // Neutral while collapsed; once the round detail is open the markers take
+      // their shot-type colour so the blocks can be matched to the list below.
+      ctx.fillStyle = (showTypes && marks && marks[i])
+        ? cssVar(marks[i])
+        : (v >= 5 ? comboCol : lowColor());
+      ctx.fill();
+    });
+  }
+
+  // ---------- Milestones (Trophies page) ----------
+  function renderMilestones(){
+    const el = document.getElementById('milestoneList');
+    if(!el) return;
+    const all = allTrackerSessions();
+    const everySession = TRACKER_DEFS.flatMap(d => all[d.key]);
+    let totalShots = 0, totalMakes = 0;
+    everySession.forEach(s => {
+      totalMakes += s.rounds.reduce((a,b)=>a+b,0);
+      totalShots += s.rounds.length * SHOTS_PER_ROUND;
+    });
+    const days = new Set(everySession.map(s => s.date)).size;
+    const perfectRounds = everySession.reduce((n,s) => n + s.rounds.filter(m => m === 10).length, 0);
+    const typesUsed = TRACKER_DEFS.filter(d => all[d.key].length > 0).length;
+
+    const items = [
+      { title:'First session logged', icon:'ball', have: everySession.length, need: 1, unit:'session' },
+      { title:'100 shots taken',       icon:'hundred', have: totalShots, need: 100,  unit:'shots' },
+      { title:'500 shots taken',       icon:'flame', have: totalShots, need: 500,  unit:'shots' },
+      { title:'1,000 shots taken',     icon:'star', have: totalShots, need: 1000, unit:'shots' },
+      { title:'10 practice days',      icon:'calendar', have: days, need: 10, unit:'days' },
+      { title:'A perfect 10/10 round', icon:'target', have: perfectRounds, need: 1, unit:'perfect rounds' },
+      { title:'All four shot types',   icon:'trophy', have: typesUsed, need: 4, unit:'types' }
+    ];
+
+    el.innerHTML = items.map(m => {
+      const hit = m.have >= m.need;
+      const pctDone = Math.min(100, Math.round(m.have/m.need*100));
+      return `
+        <div class="milestone ${hit ? 'hit' : 'miss'}">
+          <div class="milestone-icon">${icon(m.icon, 16)}</div>
+          <div class="milestone-body">
+            <div class="milestone-title">${m.title}</div>
+            <div class="milestone-sub">${hit ? 'Unlocked' : `${m.have.toLocaleString()} / ${m.need.toLocaleString()} ${m.unit}`}</div>
+            ${hit ? '' : `<div class="milestone-bar"><span style="width:${pctDone}%"></span></div>`}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ---------- Personal bests per shot type (Trophies page) ----------
+  function renderTypeBests(){
+    const el = document.getElementById('typeBestsList');
+    const empty = document.getElementById('typeBestsEmpty');
+    if(!el) return;
+    const all = allTrackerSessions();
+    const active = TRACKER_DEFS.filter(d => all[d.key].length > 0);
+    if(active.length === 0){
+      el.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+    el.innerHTML = active.map(d => {
+      const list = all[d.key];
+      let bestRound = 0, bestSession = 0, makes = 0, shots = 0;
+      list.forEach(s => {
+        const m = s.rounds.reduce((a,b)=>a+b,0);
+        const sh = s.rounds.length * SHOTS_PER_ROUND;
+        makes += m; shots += sh;
+        const p = sh ? m/sh*100 : 0;
+        if(p > bestSession) bestSession = p;
+        s.rounds.forEach(r => { if(r > bestRound) bestRound = r; });
+      });
+      const career = shots ? Math.round(makes/shots*100) : 0;
+      return `
+        <div class="type-best">
+          <div class="type-best-head">
+            <span class="legend-dot" style="background:${d.color}"></span>
+            <span class="type-best-name" style="color:${d.color}">${d.label}</span>
+          </div>
+          <div class="type-best-row">
+            <div class="type-best-cell"><b style="color:${d.color}">${bestRound}/10</b><i>Best Round</i></div>
+            <div class="type-best-cell"><b style="color:${d.color}">${Math.round(bestSession)}%</b><i>Best Session</i></div>
+            <div class="type-best-cell"><b style="color:${d.color}">${career}%</b><i>Career</i></div>
+            <div class="type-best-cell"><b style="color:${d.color}">${shots}</b><i>Shots</i></div>
+          </div>
+        </div>`;
+    }).join('');
   }
 
   function trendMarkup(delta, label){
@@ -1769,10 +2482,10 @@
 
   // ---------- Multi-type session entry (All page) ----------
   const SHOT_TYPES = {
-    foul:  { label:'Foul Shots', zones: [] },
-    three: { label:'3-Pointers', zones: ['L','C','R'] },
-    layup: { label:'Layups',     zones: ['L','R'] },
-    mid:   { label:'Mid-Range',  zones: ['L','C','R'] }
+    foul:  { label:'Foul',  zones: [] },
+    three: { label:'3-pt',  zones: ['L','C','R'] },
+    layup: { label:'Layup', zones: ['L','R'] },
+    mid:   { label:'Mid',   zones: ['L','C','R'] }
   };
   const ZONE_LABELS = { L:'Left', C:'Center', R:'Right' };
 
@@ -1804,18 +2517,32 @@
     };
   }
 
-  comboNewBtn.addEventListener('click', () => {
+  function openNewSession(){
     comboDateInput.value = todayISO();
     comboNotesInput.value = '';
     blocks = [makeBlock('foul')];
     renderBlocks();
+    comboSetupCard.classList.remove('hidden');
     comboPrompt.classList.add('hidden');
     comboForm.classList.remove('hidden');
+    comboSetupCard.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  comboNewBtn.addEventListener('click', openNewSession);
+  const comboNewBtn2 = document.getElementById('comboNewBtn2');
+  if(comboNewBtn2) comboNewBtn2.addEventListener('click', openNewSession);
+
+  // The header button works from any page, so switch to All first.
+  const headerAddBtn = document.getElementById('headerAddBtn');
+  if(headerAddBtn) headerAddBtn.addEventListener('click', () => {
+    const allTab = mainTabs.querySelector('button[data-page="all"]');
+    if(allTab && !allTab.classList.contains('active')) allTab.click();
+    requestAnimationFrame(openNewSession);
   });
 
   comboCancelBtn.addEventListener('click', () => {
     comboForm.classList.add('hidden');
-    comboPrompt.classList.remove('hidden');
+    comboSetupCard.classList.add('hidden');
     blocks = [];
   });
 
@@ -1946,7 +2673,7 @@
     const count = blocks.length;
     blocks = [];
     comboForm.classList.add('hidden');
-    comboPrompt.classList.remove('hidden');
+    comboSetupCard.classList.add('hidden');
     renderComboPage();
     showSavedToast(`Saved ${count} shot type${count===1?'':'s'} ✓`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1958,7 +2685,10 @@
     const ctx = canvas.getContext('2d');
     const dpr = window.devicePixelRatio || 1;
     const cssW = wrap.clientWidth || 300;
-    const cssH = 200;
+    // square plot: the 0–100% band is exactly as tall as it is wide
+    const padL0 = 34, padR0 = 10, padT0 = 14, padB0 = 26;
+    const cssH = Math.round((cssW - padL0 - padR0) + padT0 + padB0);
+    canvas.style.height = cssH + 'px';
     canvas.width = cssW * dpr; canvas.height = cssH * dpr;
     canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px';
     ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -1981,57 +2711,120 @@
     });
 
     const n = dates.length;
-    const stepX = n > 1 ? plotW/(n-1) : 0;
-    function xAt(i){ return padL + (n>1 ? i*stepX : plotW/2); }
+    const inset = n > 1 ? Math.min(16, plotW*0.06) : 0;
+    const innerW = plotW - inset*2;
+    const stepX = n > 1 ? innerW/(n-1) : 0;
+    function xAt(i){ return padL + inset + (n>1 ? i*stepX : innerW/2); }
     function yAt(v){ return padT + plotH - (v/100)*plotH; }
     const xs = dates.map((d,i) => xAt(i));
 
-    function drawSeries(values, color, dotColor){
-      ctx.lineWidth = 2.2;
+    function drawSeries(values, color, dotColor, dy){
+      dy = dy || 0;
+      ctx.lineWidth = 1.5;
       ctx.strokeStyle = color;
       for(let i=0;i<n-1;i++){
         if(values[i]==null || values[i+1]==null) continue;
         ctx.beginPath();
-        ctx.moveTo(xs[i], yAt(values[i]));
-        ctx.lineTo(xs[i+1], yAt(values[i+1]));
+        ctx.moveTo(xs[i], yAt(values[i])+dy);
+        ctx.lineTo(xs[i+1], yAt(values[i+1])+dy);
         ctx.stroke();
       }
       values.forEach((v,i) => {
         if(v==null) return;
         ctx.beginPath();
-        ctx.arc(xs[i], yAt(v), 2.8, 0, Math.PI*2);
+        ctx.arc(xs[i], yAt(v)+dy, 2.2, 0, Math.PI*2);
         ctx.fillStyle = dotColor;
         ctx.fill();
       });
     }
 
-    TRACKER_DEFS.forEach(d => { if(series[d.key]) drawSeries(series[d.key], d.line, d.dot); });
-    // Combo line is white in dark mode; flip to near-black in light mode so it stays visible.
-    const lightOn = document.documentElement.classList.contains('light');
-    if(series.combo) drawSeries(series.combo, lightOn ? '#14171A' : '#FFFFFF', lightOn ? '#14171A' : '#FFFFFF');
+    // A type tracing the combo line exactly would be hidden beneath it, so nudge
+    // it a couple of pixels and dash the combo line to reveal what's underneath.
+    let comboOverlap = false, slot = 0;
+    TRACKER_DEFS.forEach(d => {
+      if(!series[d.key] || !seriesVisible[d.key]) return;
+      let dy = 0;
+      if(series.combo && overlapFraction(series[d.key], series.combo) > 0.5){
+        dy = (slot % 2 === 0 ? -1 : 1) * (2.5 + Math.floor(slot/2)*2.5);
+        slot++;
+        comboOverlap = true;
+      }
+      drawSeries(series[d.key], cssVar(d.v), cssVar(d.v), dy);
+    });
+    // Combo line follows the theme text colour.
+    const comboCol = cssVar('--chalk', '#14171A');
+    if(series.combo){
+      ctx.save();
+      if(comboOverlap) ctx.setLineDash([7,4]);
+      drawSeries(series.combo, comboCol, comboCol);
+      ctx.restore();
+    }
 
     ctx.fillStyle = '#8E9196';
     ctx.font = '10px monospace';
-    const labelIdxs = n === 1 ? [0] : n === 2 ? [0,1] : [0, Math.floor((n-1)/2), n-1];
-    const seen = new Set();
-    labelIdxs.forEach(i => {
-      if(seen.has(i)) return; seen.add(i);
-      const label = fmtDate(dates[i]).replace(/, \d{4}/,'');
-      const x = xAt(i);
+    const labels = dates.map(d => fmtDate(d).replace(/, \d{4}/,''));
+    const widest = Math.max(...labels.map(l => ctx.measureText(l).width));
+    const every = Math.max(1, Math.ceil((widest + 10) / Math.max(stepX, 1)));
+    for(let i=0;i<n;i++){
+      const isEdge = i===0 || i===n-1;
+      if(!isEdge && i % every !== 0) continue;
+      if(!isEdge && (n-1-i) * stepX < widest + 6) continue;
       ctx.textAlign = i===0 ? 'left' : (i===n-1 ? 'right' : 'center');
-      ctx.fillText(label, x, cssH - 8);
-    });
+      ctx.fillText(labels[i], i===0 ? padL : (i===n-1 ? cssW - padR : xAt(i)), cssH - 8);
+    }
     ctx.textAlign = 'left';
   }
 
   window.addEventListener('resize', debounce(renderComboPage, 150));
   window.addEventListener('orientationchange', () => setTimeout(renderComboPage, 200));
 
+  // ---------- Page glow tint ----------
+  const GLOW_RGB = {
+    all:   '255,122,51',
+    foul:  () => cssVar('--accent-green'),
+    three: () => cssVar('--accent-blue'),
+    layup: () => cssVar('--accent-pink'),
+    mid:   () => cssVar('--accent-amber')
+  };
+  function hexToRgb(hex){
+    const h = String(hex).trim().replace('#','');
+    if(h.length !== 6) return '255,122,51';
+    return [0,2,4].map(i => parseInt(h.slice(i,i+2),16)).join(',');
+  }
+  function setGlow(pageKey){
+    const v = GLOW_RGB[pageKey];
+    const rgb = typeof v === 'function' ? hexToRgb(v()) : v;
+    document.documentElement.style.setProperty('--accent-glow', rgb || '255,122,51');
+  }
+
+  // ---------- Trophies page ----------
+  const trophyBtn = document.getElementById('trophyBtn');
+  trophyBtn.addEventListener('click', () => {
+    const showing = document.querySelector('.page[data-page-panel="trophy"]').classList.contains('active');
+    if(showing){
+      // toggle back to All
+      mainTabs.querySelector('button[data-page="all"]').click();
+      trophyBtn.classList.remove('active-icon');
+      document.getElementById('navWrap').classList.remove('hidden');
+      requestAnimationFrame(renderComboPage);
+      return;
+    }
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.dataset.pagePanel === 'trophy'));
+    mainTabs.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    document.getElementById('navWrap').classList.add('hidden');
+    trophyBtn.classList.add('active-icon');
+    setGlow('all');
+    renderComboBests();
+    renderMilestones();
+    renderTypeBests();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
   // ---------- Settings modal ----------
   const settingsBtn = document.getElementById('settingsBtn');
   const settingsBackdrop = document.getElementById('settingsBackdrop');
   const closeSettingsBtn = document.getElementById('closeSettingsBtn');
-  const lightModeToggle = document.getElementById('lightModeToggle');
+  const darkModeToggle = document.getElementById('darkModeToggle');
 
   settingsBtn.addEventListener('click', () => settingsBackdrop.classList.remove('hidden'));
   closeSettingsBtn.addEventListener('click', () => settingsBackdrop.classList.add('hidden'));
@@ -2040,21 +2833,31 @@
   });
 
   // ---------- Light / dark mode ----------
+  const THEME_KEY = 'hoops_theme_mode';
   function applyTheme(mode){
-    document.documentElement.classList.toggle('light', mode === 'light');
-    lightModeToggle.checked = mode === 'light';
+    document.documentElement.classList.toggle('dark', mode === 'dark');
+    darkModeToggle.checked = mode === 'dark';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.setAttribute('content', mode === 'light' ? '#FFFFFF' : '#111113');
+    if(meta) meta.setAttribute('content', mode === 'dark' ? '#111113' : '#FFFFFF');
   }
-  let savedTheme = 'dark';
-  try { savedTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch(e){}
+  // Light is the default; dark is opt-in.
+  let savedTheme = 'light';
+  try {
+    // Light became the default in this version. Clear any dark preference that
+    // was stored before the switch so the app opens light for everyone once.
+    if(localStorage.getItem('hoops_theme_reset_v2') !== '1'){
+      localStorage.removeItem(THEME_KEY);
+      localStorage.setItem('hoops_theme_reset_v2','1');
+    }
+    savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+  } catch(e){}
   applyTheme(savedTheme);
 
-  lightModeToggle.addEventListener('change', () => {
-    const mode = lightModeToggle.checked ? 'light' : 'dark';
+  darkModeToggle.addEventListener('change', () => {
+    const mode = darkModeToggle.checked ? 'dark' : 'light';
     applyTheme(mode);
     try { localStorage.setItem(THEME_KEY, mode); } catch(e){}
-    // Chart colors are theme-dependent, so redraw them.
+    // Chart colours are theme-dependent, so redraw them.
     renderComboPage();
     foulTracker.refresh();
     threeTracker.refresh();
@@ -2100,20 +2903,35 @@
   restoreBackupBtn.addEventListener('click', () => {
     const raw = backupText.value.trim();
     if(!raw){ showSavedToast('Paste your backup text first'); return; }
-    let payload;
-    try { payload = JSON.parse(raw); }
-    catch(e){ showSavedToast('That text isn\'t valid backup data'); return; }
+
+    // Backups saved to Notes include a date header and instructions around the data,
+    // so pull out the JSON object rather than assuming the whole field is JSON.
+    function extractPayload(text){
+      try { return JSON.parse(text); } catch(e){}
+      const start = text.indexOf('{');
+      const end = text.lastIndexOf('}');
+      if(start !== -1 && end > start){
+        try { return JSON.parse(text.slice(start, end + 1)); } catch(e){}
+      }
+      return null;
+    }
+
+    const payload = extractPayload(raw);
+    if(!payload){ showSavedToast('That text isn\'t valid backup data'); return; }
+
     const known = Object.keys(BACKUP_KEYS);
     if(!known.some(k => Array.isArray(payload[k]))){
       showSavedToast('That text isn\'t valid backup data');
       return;
     }
-    if(!confirm('This replaces all sessions on this device — foul shots, 3-pointers, layups and mid-range — along with your goals and theme, using the backup. Continue?')) return;
+    const counts = known.map(k => Array.isArray(payload[k]) ? payload[k].length : 0);
+    const total = counts.reduce((a,b) => a+b, 0);
+    if(!confirm(`Restore ${total} session${total===1?'':'s'}? This replaces all sessions currently on this device.`)) return;
     try {
       Object.keys(BACKUP_KEYS).forEach(k => {
         if(Array.isArray(payload[k])) localStorage.setItem(BACKUP_KEYS[k], JSON.stringify(payload[k]));
       });
-      // Older backups predate these fields, so only touch what the payload actually carries.
+      // Older backups predate these fields, so only touch what the payload carries.
       if(payload.goals && typeof payload.goals === 'object'){
         Object.keys(GOAL_KEYS).forEach(k => {
           const v = parseInt(payload.goals[k], 10);
@@ -2134,8 +2952,18 @@
     midTracker.reloadFromStorage();
     renderComboPage();
     clearUnsavedCount();
-    showSavedToast('Sessions restored ✓');
+    backupText.value = '';
+    showSavedToast(`Restored ${total} session${total===1?'':'s'} ✓`);
   });
+
+  // The nav sticks below the header, so it needs the header's real height.
+  function syncHeaderHeight(){
+    const h = document.querySelector('header');
+    if(h) document.documentElement.style.setProperty('--header-h', h.offsetHeight + 'px');
+  }
+  syncHeaderHeight();
+  window.addEventListener('resize', debounce(syncHeaderHeight, 120));
+  window.addEventListener('orientationchange', () => setTimeout(syncHeaderHeight, 250));
 
   // Everything above is now fully declared — safe to do the first real render.
   foulTracker.refresh();
@@ -2144,6 +2972,7 @@
   midTracker.refresh();
   renderComboPage();
   updateBackupBanner();
+  setGlow('all');
 })();
 </script>
 
