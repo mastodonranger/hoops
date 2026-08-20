@@ -574,12 +574,31 @@
     mid: 'mid_tracker_sessions_v1'
   };
 
+  // Goal targets live under their own keys, one per tracker suffix. They're part of
+  // your setup, so a backup that dropped them would come back missing your targets.
+  const GOAL_KEYS = {
+    foul: 'hoops_goal_foul',
+    three: 'hoops_goal_3',
+    layup: 'hoops_goal_L',
+    mid: 'hoops_goal_M'
+  };
+
+  const THEME_KEY = 'hoops_theme_mode';
+
   function buildBackupPayload(){
     try {
       const out = {};
       Object.keys(BACKUP_KEYS).forEach(k => {
         out[k] = JSON.parse(localStorage.getItem(BACKUP_KEYS[k]) || '[]');
       });
+      const goals = {};
+      Object.keys(GOAL_KEYS).forEach(k => {
+        const raw = localStorage.getItem(GOAL_KEYS[k]);
+        if(raw !== null) goals[k] = raw;
+      });
+      if(Object.keys(goals).length) out.goals = goals;
+      const theme = localStorage.getItem(THEME_KEY);
+      if(theme) out.theme = theme;
       return JSON.stringify(out);
     } catch(e){ return null; }
   }
@@ -1421,7 +1440,7 @@
     return {
       getSessions: () => sessions,
       refresh: renderAll,
-      reloadFromStorage: () => { sessions = loadSessions(); renderAll(); },
+      reloadFromStorage: () => { sessions = loadSessions(); goalInput.value = getGoal() === null ? '' : getGoal(); renderAll(); },
       addSession: (sess) => {
         sessions.push(sess);
         sessions.sort((a,b) => a.date.localeCompare(b.date) || a.loggedAt.localeCompare(b.loggedAt));
@@ -2021,7 +2040,6 @@
   });
 
   // ---------- Light / dark mode ----------
-  const THEME_KEY = 'hoops_theme_mode';
   function applyTheme(mode){
     document.documentElement.classList.toggle('light', mode === 'light');
     lightModeToggle.checked = mode === 'light';
@@ -2090,11 +2108,22 @@
       showSavedToast('That text isn\'t valid backup data');
       return;
     }
-    if(!confirm('This replaces all current Foul Shots and 3-Pointer sessions on this device with the backup. Continue?')) return;
+    if(!confirm('This replaces all sessions on this device — foul shots, 3-pointers, layups and mid-range — along with your goals and theme, using the backup. Continue?')) return;
     try {
       Object.keys(BACKUP_KEYS).forEach(k => {
         if(Array.isArray(payload[k])) localStorage.setItem(BACKUP_KEYS[k], JSON.stringify(payload[k]));
       });
+      // Older backups predate these fields, so only touch what the payload actually carries.
+      if(payload.goals && typeof payload.goals === 'object'){
+        Object.keys(GOAL_KEYS).forEach(k => {
+          const v = parseInt(payload.goals[k], 10);
+          if(v >= 0 && v <= 100) localStorage.setItem(GOAL_KEYS[k], String(v));
+        });
+      }
+      if(payload.theme === 'light' || payload.theme === 'dark'){
+        localStorage.setItem(THEME_KEY, payload.theme);
+        applyTheme(payload.theme);
+      }
     } catch(e){
       showSavedToast('Storage is restricted in this view');
       return;
